@@ -226,6 +226,70 @@
       .arch-node .arch-box { font-size: 0.7rem; padding: 0.35rem 0.6rem; }
       .arch-row-split { flex-direction: column; gap: 0.75rem; }
     }
+
+    /* Orbital animations */
+    .orbital-center {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(124, 58, 237, 0.2); transform: scale(1); }
+      50% { box-shadow: 0 0 40px rgba(124, 58, 237, 0.4); transform: scale(1.05); }
+    }
+
+    /* Orbit rotation */
+    .orbit-inner {
+      animation: orbit-spin 30s linear infinite;
+    }
+    .orbit-outer {
+      animation: orbit-spin 45s linear infinite reverse;
+    }
+    @keyframes orbit-spin {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* Counter-rotate items so text stays readable */
+    .orbit-inner .orbit-item {
+      animation: counter-spin 30s linear infinite;
+    }
+    .orbit-outer .orbit-item {
+      animation: counter-spin 45s linear infinite reverse;
+    }
+    @keyframes counter-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(-360deg); }
+    }
+
+    /* Hover pauses orbit */
+    .orbital-container:hover .orbit-inner,
+    .orbital-container:hover .orbit-outer {
+      animation-play-state: paused;
+    }
+    .orbital-container:hover .orbit-inner .orbit-item,
+    .orbital-container:hover .orbit-outer .orbit-item {
+      animation-play-state: paused;
+    }
+
+    /* Orbit item tooltip */
+    .orbit-item {
+      position: relative;
+    }
+    .orbit-item:hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e1e22;
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      color: #9ca3af;
+      white-space: nowrap;
+      z-index: 20;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body class="bg-surface text-white font-sans antialiased">
@@ -655,7 +719,96 @@
   </section>
 
   <!-- Tech Stack -->
-  <section id="tech-stack"></section>
+  <section id="tech-stack" class="py-24 px-6 bg-surface-light/30">
+    <div class="max-w-4xl mx-auto">
+      <h2 class="text-4xl md:text-5xl font-extrabold text-center mb-4">Powered By</h2>
+      <p class="text-gray-400 text-center mb-16 text-lg">검증된 기술 스택</p>
+
+      <!-- Mobile fallback grid (hidden on md+) -->
+      <div class="grid grid-cols-2 gap-4 md:hidden">
+        <div class="bg-surface-lighter border border-white/10 rounded-full px-4 py-2 text-xs font-medium text-gray-300 text-center">Telegram API</div>
+        <div class="bg-surface-lighter border border-white/10 rounded-full px-4 py-2 text-xs font-medium text-gray-300 text-center">Claude API</div>
+        <div class="bg-surface-lighter border border-white/10 rounded-full px-4 py-2 text-xs font-medium text-gray-300 text-center">SQLite</div>
+        <div class="bg-surface-lighter border border-white/10 rounded-full px-4 py-2 text-xs font-medium text-gray-300 text-center">FastAPI</div>
+        <div class="bg-surface-lighter border border-white/10 rounded-full px-4 py-2 text-xs font-medium text-gray-300 text-center">Calendar</div>
+        <div class="bg-surface-lighter border border-white/10 rounded-full px-4 py-2 text-xs font-medium text-gray-300 text-center">Notion</div>
+        <div class="bg-surface-lighter border border-white/10 rounded-full px-4 py-2 text-xs font-medium text-gray-300 text-center">Playwright</div>
+        <div class="bg-surface-lighter border border-white/10 rounded-full px-4 py-2 text-xs font-medium text-gray-300 text-center">AppleScript</div>
+      </div>
+
+      <!-- Orbital (hidden on mobile) -->
+      <div class="orbital-container hidden md:block relative mx-auto" style="width: 420px; height: 420px;">
+        <!-- Center robot -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
+          <div class="orbital-center w-20 h-20 bg-accent/20 border-2 border-accent rounded-full flex items-center justify-center">
+            <span class="text-3xl">&#x1F916;</span>
+          </div>
+        </div>
+
+        <!-- Inner orbit ring (visual) -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[240px] h-[240px] border border-white/5 rounded-full"></div>
+
+        <!-- Outer orbit ring (visual) -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] border border-white/5 rounded-full"></div>
+
+        <!-- Inner orbit items (rotate container) -->
+        <div class="orbit-inner absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[240px] h-[240px]">
+          <!-- Telegram API - top (12 o'clock) -->
+          <div class="orbit-item absolute" style="top: 0; left: 50%; transform: translateX(-50%) translateY(-50%);" data-tooltip="python-telegram-bot v20+">
+            <div class="bg-surface-lighter border border-white/10 rounded-full px-3 py-1.5 text-xs font-medium text-gray-300 whitespace-nowrap hover:border-accent/50 hover:text-white transition cursor-default">
+              Telegram API
+            </div>
+          </div>
+          <!-- Claude API - right (3 o'clock) -->
+          <div class="orbit-item absolute" style="top: 50%; right: 0; transform: translateX(50%) translateY(-50%);" data-tooltip="Anthropic SDK v0.40">
+            <div class="bg-surface-lighter border border-white/10 rounded-full px-3 py-1.5 text-xs font-medium text-gray-300 whitespace-nowrap hover:border-accent/50 hover:text-white transition cursor-default">
+              Claude API
+            </div>
+          </div>
+          <!-- SQLite - bottom (6 o'clock) -->
+          <div class="orbit-item absolute" style="bottom: 0; left: 50%; transform: translateX(-50%) translateY(50%);" data-tooltip="세션 &amp; 데이터 영속화">
+            <div class="bg-surface-lighter border border-white/10 rounded-full px-3 py-1.5 text-xs font-medium text-gray-300 whitespace-nowrap hover:border-accent/50 hover:text-white transition cursor-default">
+              SQLite
+            </div>
+          </div>
+          <!-- FastAPI - left (9 o'clock) -->
+          <div class="orbit-item absolute" style="top: 50%; left: 0; transform: translateX(-50%) translateY(-50%);" data-tooltip="API 서버 + 대시보드">
+            <div class="bg-surface-lighter border border-white/10 rounded-full px-3 py-1.5 text-xs font-medium text-gray-300 whitespace-nowrap hover:border-accent/50 hover:text-white transition cursor-default">
+              FastAPI
+            </div>
+          </div>
+        </div>
+
+        <!-- Outer orbit items (rotate container) -->
+        <div class="orbit-outer absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px]">
+          <!-- Calendar - top-right (45 deg) -->
+          <div class="orbit-item absolute" style="top: 14.6%; right: 14.6%; transform: translate(50%, -50%);" data-tooltip="Google Calendar MCP">
+            <div class="bg-surface-lighter border border-white/10 rounded-full px-3 py-1.5 text-xs font-medium text-gray-300 whitespace-nowrap hover:border-accent/50 hover:text-white transition cursor-default">
+              Calendar
+            </div>
+          </div>
+          <!-- Notion - bottom-right (135 deg) -->
+          <div class="orbit-item absolute" style="bottom: 14.6%; right: 14.6%; transform: translate(50%, 50%);" data-tooltip="Notion Database MCP">
+            <div class="bg-surface-lighter border border-white/10 rounded-full px-3 py-1.5 text-xs font-medium text-gray-300 whitespace-nowrap hover:border-accent/50 hover:text-white transition cursor-default">
+              Notion
+            </div>
+          </div>
+          <!-- Playwright - bottom-left (225 deg) -->
+          <div class="orbit-item absolute" style="bottom: 14.6%; left: 14.6%; transform: translate(-50%, 50%);" data-tooltip="브라우저 자동화">
+            <div class="bg-surface-lighter border border-white/10 rounded-full px-3 py-1.5 text-xs font-medium text-gray-300 whitespace-nowrap hover:border-accent/50 hover:text-white transition cursor-default">
+              Playwright
+            </div>
+          </div>
+          <!-- AppleScript - top-left (315 deg) -->
+          <div class="orbit-item absolute" style="top: 14.6%; left: 14.6%; transform: translate(-50%, -50%);" data-tooltip="macOS 시스템 제어">
+            <div class="bg-surface-lighter border border-white/10 rounded-full px-3 py-1.5 text-xs font-medium text-gray-300 whitespace-nowrap hover:border-accent/50 hover:text-white transition cursor-default">
+              AppleScript
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- Installation -->
   <section id="installation"></section>
