@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Access Claude Code from Telegram. Code review, debugging, and project management with your AI partner — anywhere." />
+  <meta name="theme-color" content="#0a0a0b">
+  <meta property="og:title" content="Clawdoos — Your AI Dev Partner">
+  <meta property="og:description" content="Access Claude Code from Telegram. Code review, debugging, and project management with your AI partner.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://github.com/whynowlab/claude-code-telegram">
   <title>Clawdoos — Your AI Dev Partner, Always in Your Pocket</title>
 
   <!-- Tailwind CSS CDN -->
@@ -41,6 +46,14 @@
 
   <!-- Custom CSS -->
   <style>
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
     .hero-gradient {
       background:
         radial-gradient(ellipse 80% 60% at 15% 20%, rgba(124, 58, 237, 0.35) 0%, transparent 60%),
@@ -222,9 +235,12 @@
       gap: 0.5rem;
     }
     @media (max-width: 768px) {
-      .arch-row { gap: 0.5rem; }
+      .arch-row { flex-direction: column; gap: 0.5rem; }
+      .arch-row-split { flex-direction: column; gap: 1rem; }
+      .arch-cluster { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+      .arch-connector-h { display: none; }
+      .flow-line-h { display: none; }
       .arch-node .arch-box { font-size: 0.7rem; padding: 0.35rem 0.6rem; }
-      .arch-row-split { flex-direction: column; gap: 0.75rem; }
     }
 
     /* Orbital animations */
@@ -306,7 +322,9 @@
   <nav id="nav" class="fixed top-0 left-0 w-full z-50 backdrop-blur-md bg-[#0a0a0b]/80 border-b border-transparent transition-colors duration-300">
     <div class="max-w-6xl mx-auto flex items-center justify-between py-4 px-6">
       <a href="#" class="text-accent font-extrabold text-xl tracking-tight">Clawdoos</a>
-      <div class="flex items-center gap-6">
+
+      <!-- Desktop links (hidden on mobile) -->
+      <div class="hidden md:flex items-center gap-6">
         <a href="#features" class="text-sm text-gray-400 hover:text-white transition">Features</a>
         <a href="#architecture" class="text-sm text-gray-400 hover:text-white transition">Architecture</a>
         <a href="#installation" class="text-sm text-gray-400 hover:text-white transition">Install</a>
@@ -314,6 +332,23 @@
           GitHub
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3" /></svg>
         </a>
+      </div>
+
+      <!-- Mobile hamburger button (hidden on desktop) -->
+      <button id="mobile-menu-btn" class="md:hidden text-gray-400 hover:text-white">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile menu (initially hidden) -->
+    <div id="mobile-menu" class="hidden md:hidden absolute top-full left-0 w-full bg-surface/95 backdrop-blur-lg border-b border-white/10 py-4">
+      <div class="flex flex-col items-center gap-4">
+        <a href="#features" class="text-sm text-gray-400 hover:text-white transition mobile-nav-link">Features</a>
+        <a href="#architecture" class="text-sm text-gray-400 hover:text-white transition mobile-nav-link">Architecture</a>
+        <a href="#installation" class="text-sm text-gray-400 hover:text-white transition mobile-nav-link">Install</a>
+        <a href="https://github.com/whynowlab/claude-code-telegram" target="_blank" class="text-sm text-gray-400 hover:text-white transition">GitHub</a>
       </div>
     </div>
   </nav>
@@ -351,7 +386,7 @@
       </div>
 
       <!-- Chat Mockup -->
-      <div id="chat-mockup" class="max-w-lg mx-auto mt-12 p-6 backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl shadow-2xl shadow-[0_0_60px_rgba(124,58,237,0.15)]">
+      <div id="chat-mockup" class="w-full max-w-lg mx-auto mt-12 p-6 backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl shadow-2xl shadow-[0_0_60px_rgba(124,58,237,0.15)]">
         <!-- Chat Header -->
         <div class="flex items-center gap-3 border-b border-white/10 pb-3 mb-4">
           <span class="w-2.5 h-2.5 bg-green-400 rounded-full flex-shrink-0"></span>
@@ -432,9 +467,9 @@
 
       <!-- Tab Buttons -->
       <div class="flex justify-center gap-2 mb-12">
-        <button data-tab="code-review" class="px-6 py-3 rounded-full text-sm font-medium transition bg-accent text-white">Code Review</button>
-        <button data-tab="git-ops" class="px-6 py-3 rounded-full text-sm font-medium transition bg-surface-lighter text-gray-400 hover:text-white">Git Ops</button>
-        <button data-tab="jarvis" class="px-6 py-3 rounded-full text-sm font-medium transition bg-surface-lighter text-gray-400 hover:text-white">Jarvis Mode</button>
+        <button data-tab="code-review" class="px-4 py-2 text-xs md:px-6 md:py-3 md:text-sm rounded-full font-medium transition bg-accent text-white">Code Review</button>
+        <button data-tab="git-ops" class="px-4 py-2 text-xs md:px-6 md:py-3 md:text-sm rounded-full font-medium transition bg-surface-lighter text-gray-400 hover:text-white">Git Ops</button>
+        <button data-tab="jarvis" class="px-4 py-2 text-xs md:px-6 md:py-3 md:text-sm rounded-full font-medium transition bg-surface-lighter text-gray-400 hover:text-white">Jarvis Mode</button>
       </div>
 
       <!-- Tab Content Area -->
@@ -941,6 +976,21 @@ Send /start in Telegram</pre>
           btn.textContent = original;
           btn.classList.remove('text-green-400');
         }, 2000);
+      });
+    }
+
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+      // Close menu when clicking a nav link
+      mobileMenu.querySelectorAll('.mobile-nav-link').forEach(link => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.add('hidden');
+        });
       });
     }
 
