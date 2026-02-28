@@ -85,6 +85,33 @@
       50% { transform: translate(-5px, -35px) rotate(-3deg); }
       75% { transform: translate(15px, -15px) rotate(4deg); }
     }
+
+    /* Chat mockup animations */
+    .chat-message {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    .chat-message.visible {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .typing-indicator {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    .typing-indicator.visible {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .typing-indicator .dot {
+      animation: typing-bounce 1.4s infinite ease-in-out;
+    }
+    @keyframes typing-bounce {
+      0%, 80%, 100% { transform: scale(0); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
   </style>
 </head>
 <body class="bg-surface text-white font-sans antialiased">
@@ -136,6 +163,69 @@
           Get Started
         </a>
       </div>
+
+      <!-- Chat Mockup -->
+      <div id="chat-mockup" class="max-w-lg mx-auto mt-12 p-6 backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl shadow-2xl shadow-[0_0_60px_rgba(124,58,237,0.15)]">
+        <!-- Chat Header -->
+        <div class="flex items-center gap-3 border-b border-white/10 pb-3 mb-4">
+          <span class="w-2.5 h-2.5 bg-green-400 rounded-full flex-shrink-0"></span>
+          <div class="text-left">
+            <div class="text-sm font-semibold text-white">@clawdoos_bot</div>
+            <div class="text-xs text-gray-500">AI Assistant</div>
+          </div>
+        </div>
+
+        <!-- Chat Messages -->
+        <div id="chat-messages" class="space-y-3">
+          <!-- Message 1: User -->
+          <div class="chat-message flex justify-end" data-delay="0">
+            <div class="bg-accent/80 rounded-2xl rounded-br-md px-4 py-2 max-w-[80%] text-sm text-left">
+              이 코드 리뷰해줘 &#x1F50D;
+            </div>
+          </div>
+
+          <!-- Typing Indicator 1 -->
+          <div class="typing-indicator flex gap-1 px-4 py-3" data-before="1">
+            <span class="dot w-2 h-2 bg-gray-400 rounded-full" style="animation-delay:0s"></span>
+            <span class="dot w-2 h-2 bg-gray-400 rounded-full" style="animation-delay:0.15s"></span>
+            <span class="dot w-2 h-2 bg-gray-400 rounded-full" style="animation-delay:0.3s"></span>
+          </div>
+
+          <!-- Message 2: Bot -->
+          <div class="chat-message flex justify-start" data-delay="2300">
+            <div class="bg-surface-lighter rounded-2xl rounded-bl-md px-4 py-2 max-w-[80%] text-sm text-left">
+              <span class="font-semibold">auth.py 분석 완료</span><br /><br />
+              &#9888;&#65039; Line 23: SQL injection 취약점 발견<br />
+              &#9888;&#65039; Line 45: 하드코딩된 시크릿 키<br />
+              &#9989; 수정 패치 생성 완료
+            </div>
+          </div>
+
+          <!-- Message 3: User -->
+          <div class="chat-message flex justify-end" data-delay="4000">
+            <div class="bg-accent/80 rounded-2xl rounded-br-md px-4 py-2 max-w-[80%] text-sm text-left">
+              바로 적용해줘
+            </div>
+          </div>
+
+          <!-- Typing Indicator 2 -->
+          <div class="typing-indicator flex gap-1 px-4 py-3" data-before="3">
+            <span class="dot w-2 h-2 bg-gray-400 rounded-full" style="animation-delay:0s"></span>
+            <span class="dot w-2 h-2 bg-gray-400 rounded-full" style="animation-delay:0.15s"></span>
+            <span class="dot w-2 h-2 bg-gray-400 rounded-full" style="animation-delay:0.3s"></span>
+          </div>
+
+          <!-- Message 4: Bot -->
+          <div class="chat-message flex justify-start" data-delay="6300">
+            <div class="bg-surface-lighter rounded-2xl rounded-bl-md px-4 py-2 max-w-[80%] text-sm text-left">
+              &#9989; 패치 적용 완료<br />
+              커밋: <span class="text-accent-light">fix: resolve security vulnerabilities</span><br />
+              PR #42 생성됨
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="mt-16 flex items-center gap-3 text-sm text-gray-500 justify-center">
         <span>Python</span>
         <span>&middot;</span>
@@ -177,6 +267,64 @@
         nav.classList.replace('border-white/10', 'border-transparent');
       }
     });
+
+    // Chat mockup — sequential message reveal
+    (() => {
+      const chatMockup = document.getElementById('chat-mockup');
+      if (!chatMockup) return;
+
+      const messages = chatMockup.querySelectorAll('.chat-message');
+      const typingIndicators = chatMockup.querySelectorAll('.typing-indicator');
+      let animated = false;
+
+      // Timeline: msg1(0s) → typing(1.5s) → msg2(2.3s) → msg3(4s) → typing(5.5s) → msg4(6.3s)
+      const timeline = [
+        { type: 'message', el: messages[0], time: 0 },
+        { type: 'typing', el: typingIndicators[0], showAt: 1500, hideAt: 2300 },
+        { type: 'message', el: messages[1], time: 2300 },
+        { type: 'message', el: messages[2], time: 4000 },
+        { type: 'typing', el: typingIndicators[1], showAt: 5500, hideAt: 6300 },
+        { type: 'message', el: messages[3], time: 6300 },
+      ];
+
+      // Hide typing indicators initially
+      typingIndicators.forEach(t => { t.style.display = 'none'; });
+
+      function runAnimation() {
+        if (animated) return;
+        animated = true;
+
+        timeline.forEach(item => {
+          if (item.type === 'message') {
+            setTimeout(() => {
+              item.el.classList.add('visible');
+            }, item.time);
+          } else if (item.type === 'typing') {
+            setTimeout(() => {
+              item.el.style.display = 'flex';
+              // Force reflow then show
+              void item.el.offsetWidth;
+              item.el.classList.add('visible');
+            }, item.showAt);
+            setTimeout(() => {
+              item.el.classList.remove('visible');
+              setTimeout(() => { item.el.style.display = 'none'; }, 300);
+            }, item.hideAt);
+          }
+        });
+      }
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            runAnimation();
+            observer.unobserve(chatMockup);
+          }
+        });
+      }, { threshold: 0.3 });
+
+      observer.observe(chatMockup);
+    })();
   </script>
 </body>
 </html>
