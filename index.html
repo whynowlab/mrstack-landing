@@ -127,6 +127,105 @@
       transform: translateY(0);
       transition: opacity 0.5s ease, transform 0.5s ease;
     }
+
+    /* Architecture diagram */
+    .arch-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .arch-node {
+      opacity: 0;
+      transform: translateY(15px);
+      position: relative;
+    }
+    .arch-node.visible {
+      opacity: 1;
+      transform: translateY(0);
+      transition: all 0.4s ease;
+    }
+    .arch-node:hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e1e22;
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      color: #9ca3af;
+      white-space: nowrap;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .flow-line {
+      position: relative;
+      overflow: hidden;
+    }
+    .flow-line::after {
+      content: '';
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: #7c3aed;
+      border-radius: 50%;
+      animation: flowDown 2s linear infinite;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    @keyframes flowDown {
+      0% { top: -4px; opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+    .flow-line-h {
+      position: relative;
+      overflow: hidden;
+    }
+    .flow-line-h::after {
+      content: '';
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: #7c3aed;
+      border-radius: 50%;
+      animation: flowRight 2s linear infinite;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    @keyframes flowRight {
+      0% { left: -4px; opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { left: 100%; opacity: 0; }
+    }
+    .arch-connector-v {
+      width: 1px;
+      height: 2rem;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
+      margin: 0 auto;
+    }
+    .arch-connector-h {
+      width: 2rem;
+      height: 1px;
+      background: linear-gradient(to right, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
+      flex-shrink: 0;
+    }
+    .arch-cluster {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    @media (max-width: 768px) {
+      .arch-row { gap: 0.5rem; }
+      .arch-node .arch-box { font-size: 0.7rem; padding: 0.35rem 0.6rem; }
+      .arch-row-split { flex-direction: column; gap: 0.75rem; }
+    }
   </style>
 </head>
 <body class="bg-surface text-white font-sans antialiased">
@@ -430,7 +529,130 @@
   </section>
 
   <!-- Architecture -->
-  <section id="architecture"></section>
+  <section id="architecture" class="arch-section py-24 px-6">
+    <div class="max-w-5xl mx-auto">
+      <h2 class="text-4xl md:text-5xl font-extrabold text-center mb-4">How It Works</h2>
+      <p class="text-gray-400 text-center mb-16 text-lg">엔터프라이즈급 아키텍처를 텔레그램에서</p>
+
+      <div class="flex flex-col items-center">
+
+        <!-- Row 1: Telegram -->
+        <div class="arch-row">
+          <div class="arch-node group relative" data-tooltip="텔레그램 메신저 인터페이스">
+            <div class="arch-box px-4 py-2 rounded-lg border border-blue-400 bg-blue-400/10 text-blue-300 text-sm font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-blue-400/20">
+              Telegram
+            </div>
+          </div>
+        </div>
+
+        <!-- Connector -->
+        <div class="arch-connector-v flow-line"></div>
+
+        <!-- Row 2: Bot Core + Jarvis Engine -->
+        <div class="arch-row gap-6 md:gap-12 arch-row-split">
+          <div class="arch-node group relative" data-tooltip="메시지 라우팅 & 오케스트레이션">
+            <div class="arch-box px-4 py-2 rounded-lg border border-accent bg-accent/10 text-accent-light text-sm font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-accent/20">
+              Bot Core
+            </div>
+          </div>
+          <div class="arch-connector-h flow-line-h hidden md:block"></div>
+          <div class="arch-node group relative" data-tooltip="컨텍스트 인식 AI 파트너">
+            <div class="arch-box px-4 py-2 rounded-lg border border-purple-400 bg-purple-400/10 text-purple-300 text-sm font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-purple-400/20">
+              Jarvis Engine
+            </div>
+          </div>
+        </div>
+
+        <!-- Connector -->
+        <div class="arch-connector-v flow-line"></div>
+
+        <!-- Row 3: Left cluster (Claude, EventBus, SQLite) + Right cluster (Context, Pattern, Coach) -->
+        <div class="arch-row gap-6 md:gap-12 arch-row-split">
+          <!-- Left cluster under Bot Core -->
+          <div class="arch-cluster flex-wrap justify-center">
+            <div class="arch-node group relative" data-tooltip="Anthropic Claude API 연동">
+              <div class="arch-box px-3 py-1.5 rounded-lg border border-purple-400 bg-purple-400/10 text-purple-300 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-purple-400/20">
+                Claude SDK
+              </div>
+            </div>
+            <div class="arch-node group relative" data-tooltip="비동기 이벤트 버스">
+              <div class="arch-box px-3 py-1.5 rounded-lg border border-gray-500 bg-gray-500/10 text-gray-400 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-gray-500/20">
+                EventBus
+              </div>
+            </div>
+            <div class="arch-node group relative" data-tooltip="세션 & 데이터 영속화">
+              <div class="arch-box px-3 py-1.5 rounded-lg border border-gray-500 bg-gray-500/10 text-gray-400 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-gray-500/20">
+                SQLite
+              </div>
+            </div>
+          </div>
+          <!-- Right cluster under Jarvis -->
+          <div class="arch-cluster flex-wrap justify-center">
+            <div class="arch-node group relative" data-tooltip="5분 주기 시스템 상태 폴링">
+              <div class="arch-box px-3 py-1.5 rounded-lg border border-purple-400 bg-purple-400/10 text-purple-300 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-purple-400/20">
+                Context
+              </div>
+            </div>
+            <div class="arch-node group relative" data-tooltip="작업 패턴 학습 & 분석">
+              <div class="arch-box px-3 py-1.5 rounded-lg border border-purple-400 bg-purple-400/10 text-purple-300 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-purple-400/20">
+                Pattern
+              </div>
+            </div>
+            <div class="arch-node group relative" data-tooltip="일일 생산성 코칭 리포트">
+              <div class="arch-box px-3 py-1.5 rounded-lg border border-purple-400 bg-purple-400/10 text-purple-300 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-purple-400/20">
+                Coach
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Connector -->
+        <div class="arch-connector-v flow-line"></div>
+
+        <!-- Row 4: MCP | Jobs | API -->
+        <div class="arch-row">
+          <div class="arch-node group relative" data-tooltip="Model Context Protocol 서버">
+            <div class="arch-box px-3 py-1.5 rounded-lg border border-cyan-400 bg-cyan-400/10 text-cyan-300 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-cyan-400/20">
+              MCP
+            </div>
+          </div>
+          <div class="arch-node group relative" data-tooltip="9개 스케줄드 작업">
+            <div class="arch-box px-3 py-1.5 rounded-lg border border-gray-500 bg-gray-500/10 text-gray-400 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-gray-500/20">
+              Jobs
+            </div>
+          </div>
+          <div class="arch-node group relative" data-tooltip="FastAPI 대시보드 & 웹훅">
+            <div class="arch-box px-3 py-1.5 rounded-lg border border-gray-500 bg-gray-500/10 text-gray-400 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-gray-500/20">
+              API
+            </div>
+          </div>
+        </div>
+
+        <!-- Connector -->
+        <div class="arch-connector-v flow-line"></div>
+
+        <!-- Row 5: Calendar | Notion | Playwright -->
+        <div class="arch-row">
+          <div class="arch-node group relative" data-tooltip="Google Calendar MCP">
+            <div class="arch-box px-3 py-1.5 rounded-lg border border-cyan-400 bg-cyan-400/10 text-cyan-300 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-cyan-400/20">
+              Calendar
+            </div>
+          </div>
+          <div class="arch-node group relative" data-tooltip="Notion 데이터베이스 MCP">
+            <div class="arch-box px-3 py-1.5 rounded-lg border border-cyan-400 bg-cyan-400/10 text-cyan-300 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-cyan-400/20">
+              Notion
+            </div>
+          </div>
+          <div class="arch-node group relative" data-tooltip="브라우저 자동화 MCP">
+            <div class="arch-box px-3 py-1.5 rounded-lg border border-cyan-400 bg-cyan-400/10 text-cyan-300 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-cyan-400/20">
+              Playwright
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
 
   <!-- Tech Stack -->
   <section id="tech-stack"></section>
@@ -568,6 +790,30 @@
       });
     }, { threshold: 0.1 });
     featureCards.forEach(card => featureObserver.observe(card));
+
+    // Architecture diagram scroll animation with stagger
+    (() => {
+      const archSection = document.querySelector('.arch-section');
+      if (!archSection) return;
+      const archNodes = archSection.querySelectorAll('.arch-node');
+      let archAnimated = false;
+
+      const archObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting && !archAnimated) {
+            archAnimated = true;
+            archNodes.forEach((node, i) => {
+              setTimeout(() => {
+                node.classList.add('visible');
+              }, i * 80);
+            });
+            archObserver.unobserve(archSection);
+          }
+        });
+      }, { threshold: 0.15 });
+
+      archObserver.observe(archSection);
+    })();
   </script>
 </body>
 </html>
