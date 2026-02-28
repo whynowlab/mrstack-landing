@@ -1,15 +1,18 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="ko" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Access Claude Code from Telegram. Code review, debugging, and project management with your AI partner — anywhere." />
+  <meta name="description" content="단순한 챗봇이 아닙니다. 코드를 이해하고, 패턴을 학습하고, 먼저 제안하는 AI 파트너. Claude Code 기반 텔레그램 에이전트." />
   <meta name="theme-color" content="#0a0a0b" />
-  <meta property="og:title" content="Clawdoos — Your AI Dev Partner" />
-  <meta property="og:description" content="Access Claude Code from Telegram. Code review, debugging, and project management with your AI partner." />
+  <meta property="og:title" content="Mr. Stack — 단순한 챗봇이 아닙니다" />
+  <meta property="og:description" content="코드를 이해하고, 패턴을 학습하고, 먼저 제안하는 AI 파트너. Claude Code 기반 텔레그램 에이전트." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://github.com/whynowlab/claude-code-telegram" />
-  <title>Clawdoos — Your AI Dev Partner, Always in Your Pocket</title>
+  <meta property="og:locale" content="ko_KR" />
+  <title>Mr. Stack — 단순한 챗봇이 아닙니다</title>
+
+  <!-- Favicon (inline SVG data URI) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='4' y='18' width='24' height='4' rx='1' fill='%232563eb'/><rect x='6' y='12' width='20' height='4' rx='1' fill='%233b82f6'/><rect x='8' y='6' width='16' height='4' rx='1' fill='%2360a5fa'/></svg>" />
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -29,9 +32,9 @@
           },
           colors: {
             accent: {
-              DEFAULT: '#7c3aed',
-              light: '#a78bfa',
-              dark: '#5b21b6',
+              DEFAULT: '#2563eb',
+              light: '#3b82f6',
+              dark: '#1d4ed8',
             },
             surface: {
               DEFAULT: '#0a0a0b',
@@ -46,17 +49,21 @@
 
   <!-- Custom CSS -->
   <style>
-  /* Base & Reset Enhancements */
+  /* Base & Reset */
   :root {
     --bg-dark: #030305;
     --bg-card: rgba(15, 15, 18, 0.6);
     --border-subtle: rgba(255, 255, 255, 0.06);
-    --border-hover: rgba(124, 58, 237, 0.3);
-    --accent-glow: rgba(124, 58, 237, 0.15);
+    --border-hover: rgba(37, 99, 235, 0.3);
+    --accent-glow: rgba(37, 99, 235, 0.15);
     --text-primary: #ffffff;
     --text-secondary: #a1a1aa;
     --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-in-out-cubic: cubic-bezier(0.65, 0, 0.35, 1);
+    --mouse-x: 0.5;
+    --mouse-y: 0.5;
+    --spotlight-size: 300px;
+    --spotlight-color: rgba(37, 99, 235, 0.08);
   }
 
   body {
@@ -82,8 +89,8 @@
   h2 { font-weight: 700 !important; letter-spacing: -0.03em !important; }
   p { letter-spacing: -0.01em; color: var(--text-secondary) !important; }
 
-  #hero h1 span.bg-gradient-to-r {
-    background: linear-gradient(to right, #ffffff 20%, #a78bfa 40%, #7c3aed 60%, #ffffff 80%);
+  #hero h1 span.text-shimmer {
+    background: linear-gradient(to right, #ffffff 20%, #3b82f6 40%, #2563eb 60%, #ffffff 80%);
     background-size: 200% auto;
     animation: textShine 8s linear infinite;
     -webkit-background-clip: text !important; background-clip: text !important;
@@ -92,15 +99,15 @@
   @keyframes textShine { to { background-position: 200% center; } }
 
   a.bg-accent, button[data-tab="code-review"].bg-accent {
-    background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%) !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 4px 14px 0 rgba(124,58,237,0.4) !important;
+    background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 4px 14px 0 rgba(37,99,235,0.4) !important;
     border: 1px solid rgba(0,0,0,0.2) !important;
     text-shadow: 0 1px 2px rgba(0,0,0,0.2);
     transition: all 0.4s var(--ease-out-expo) !important;
   }
   a.bg-accent:hover {
     transform: translateY(-2px);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 8px 24px 0 rgba(124,58,237,0.5) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 8px 24px 0 rgba(37,99,235,0.5) !important;
     filter: brightness(1.1);
   }
 
@@ -127,9 +134,9 @@
   .hero-gradient::before {
     content: ''; position: absolute; inset: 0;
     background:
-      radial-gradient(ellipse 60% 50% at 10% 20%, rgba(124,58,237,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 10% 20%, rgba(37,99,235,0.12) 0%, transparent 60%),
       radial-gradient(ellipse 50% 50% at 90% 30%, rgba(56,189,248,0.08) 0%, transparent 50%),
-      radial-gradient(ellipse 70% 60% at 50% 80%, rgba(124,58,237,0.08) 0%, transparent 50%);
+      radial-gradient(ellipse 70% 60% at 50% 80%, rgba(37,99,235,0.08) 0%, transparent 50%);
     z-index: 0; pointer-events: none;
   }
   .hero-gradient::after {
@@ -151,7 +158,7 @@
 
   .particle {
     position: absolute; font-family: 'SF Mono', Consolas, monospace;
-    color: rgba(167,139,250,0.4); text-shadow: 0 0 10px rgba(167,139,250,0.2);
+    color: rgba(59,130,246,0.4); text-shadow: 0 0 10px rgba(59,130,246,0.2);
     pointer-events: none; z-index: 1; animation: float 12s var(--ease-in-out-cubic) infinite;
     user-select: none; filter: blur(0.5px);
   }
@@ -165,14 +172,14 @@
   #chat-mockup {
     background: linear-gradient(145deg, rgba(20,20,24,0.7) 0%, rgba(10,10,12,0.9) 100%) !important;
     border: 1px solid var(--border-subtle) !important;
-    box-shadow: 0 30px 60px -15px rgba(0,0,0,0.8), 0 0 40px rgba(124,58,237,0.1), inset 0 1px 0 0 rgba(255,255,255,0.1) !important;
+    box-shadow: 0 30px 60px -15px rgba(0,0,0,0.8), 0 0 40px rgba(37,99,235,0.1), inset 0 1px 0 0 rgba(255,255,255,0.1) !important;
     backdrop-filter: blur(20px) saturate(150%) !important;
     -webkit-backdrop-filter: blur(20px) saturate(150%); position: relative; z-index: 10;
   }
   .chat-message { opacity: 0; transform: translateY(15px); }
   .chat-message.visible { opacity: 1; transform: translateY(0); transition: opacity 0.6s var(--ease-out-expo), transform 0.6s var(--ease-out-expo); }
   .chat-message > div { box-shadow: 0 4px 12px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.1); letter-spacing: -0.01em; }
-  .chat-message.justify-end > div { background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%) !important; }
+  .chat-message.justify-end > div { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important; }
   .chat-message.justify-start > div { background: rgba(255,255,255,0.05) !important; border: 1px solid rgba(255,255,255,0.05); }
 
   .typing-indicator { opacity: 0; transform: translateY(10px); }
@@ -209,96 +216,102 @@
   .feature-card.visible { opacity: 1; transform: translateY(0); }
   .feature-card:hover {
     background: rgba(25,25,30,0.8) !important;
-    border-color: rgba(124,58,237,0.2) !important;
+    border-color: rgba(37,99,235,0.2) !important;
     transform: translateY(-6px) scale(1.01) !important;
     box-shadow: inset 0 1px 0 0 rgba(255,255,255,0.1), 0 20px 40px -10px var(--accent-glow) !important;
   }
   .feature-card:hover::before { opacity: 1; }
-  .feature-card svg { filter: drop-shadow(0 0 0 rgba(124,58,237,0)); transition: all 0.5s var(--ease-out-expo); }
-  .feature-card:hover svg { filter: drop-shadow(0 0 12px rgba(124,58,237,0.6)); transform: scale(1.1); }
+  .feature-card::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit;
+    background: radial-gradient(var(--spotlight-size) circle at calc(var(--mouse-x) * 100%) calc(var(--mouse-y) * 100%), var(--spotlight-color), transparent 100%);
+    opacity: 0; transition: opacity 0.4s ease; pointer-events: none; z-index: 0;
+  }
+  .feature-card:hover::after { opacity: 1; }
+  .feature-card svg { filter: drop-shadow(0 0 0 rgba(37,99,235,0)); transition: all 0.5s var(--ease-out-expo); }
+  .feature-card:hover svg { filter: drop-shadow(0 0 12px rgba(37,99,235,0.6)); transform: scale(1.1); }
 
-  .arch-row { display: flex; justify-content: center; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
-  .arch-node { opacity: 0; transform: translateY(20px); position: relative; }
-  .arch-node.visible { opacity: 1; transform: translateY(0); transition: all 0.6s var(--ease-out-expo); }
-  .arch-node > div:first-child {
-    background: linear-gradient(180deg, rgba(30,30,35,0.8) 0%, rgba(15,15,20,0.9) 100%) !important;
-    border: 1px solid rgba(255,255,255,0.1) !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 4px 12px rgba(0,0,0,0.5) !important;
-    backdrop-filter: blur(8px); letter-spacing: 0.02em; transition: all 0.4s var(--ease-out-expo) !important;
+  /* Scenario cards */
+  .scenario-card {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border-subtle) !important;
+    box-shadow: inset 0 1px 0 0 rgba(255,255,255,0.03), 0 4px 24px -8px rgba(0,0,0,0.5) !important;
+    backdrop-filter: blur(12px);
+    transition: all 0.5s var(--ease-out-expo) !important;
+    position: relative; overflow: hidden;
   }
-  .arch-node:hover > div:first-child {
-    transform: translateY(-4px) scale(1.05);
-    border-color: rgba(124,58,237,0.4) !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 12px 24px var(--accent-glow) !important;
+  .scenario-card:hover {
+    border-color: rgba(37,99,235,0.25) !important;
+    transform: translateY(-4px);
+    box-shadow: inset 0 1px 0 0 rgba(255,255,255,0.1), 0 16px 32px -8px var(--accent-glow) !important;
   }
-
-  .arch-node::after, .orbit-item::after {
-    content: attr(data-tooltip); position: absolute; top: calc(100% + 12px); left: 50%;
-    transform: translateX(-50%) translateY(5px);
-    background: rgba(15,15,18,0.95); border: 1px solid rgba(255,255,255,0.1);
-    box-shadow: 0 10px 20px rgba(0,0,0,0.5); padding: 8px 14px; border-radius: 8px;
-    font-size: 0.75rem; font-weight: 500; color: #e4e4e7; white-space: nowrap;
-    z-index: 50; pointer-events: none; opacity: 0;
-    transition: all 0.3s var(--ease-out-expo); backdrop-filter: blur(10px);
+  .scenario-card .scenario-time {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    display: inline-block;
+    letter-spacing: 0.02em;
   }
-  .arch-node:hover::after, .orbit-item:hover::after { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-  .flow-line, .flow-line-h { position: relative; overflow: hidden; background: rgba(255,255,255,0.05) !important; }
-  .flow-line::after {
-    content: ''; position: absolute; width: 2px; height: 12px;
-    background: linear-gradient(to bottom, transparent, #a78bfa, #7c3aed);
-    box-shadow: 0 0 10px #7c3aed, 0 0 5px #a78bfa;
-    animation: flowDown 2s ease-in-out infinite; left: 50%; transform: translateX(-50%);
-  }
-  @keyframes flowDown { 0% { top: -12px; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
-  .flow-line-h::after {
-    content: ''; position: absolute; width: 12px; height: 2px;
-    background: linear-gradient(to right, transparent, #a78bfa, #7c3aed);
-    box-shadow: 0 0 10px #7c3aed, 0 0 5px #a78bfa;
-    animation: flowRight 2s ease-in-out infinite; top: 50%; transform: translateY(-50%);
-  }
-  @keyframes flowRight { 0% { left: -12px; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
-
-  .arch-connector-v { width: 1px; height: 2.5rem; margin: 0 auto; }
-  .arch-connector-h { width: 3rem; height: 1px; flex-shrink: 0; }
-  .arch-cluster { display: flex; align-items: center; gap: 0.75rem; }
-  @media (max-width: 768px) {
-    .arch-row { flex-direction: column; gap: 0.75rem; }
-    .arch-row-split { flex-direction: column; gap: 1.5rem; }
-    .arch-cluster { flex-direction: row; flex-wrap: wrap; justify-content: center; }
-    .arch-connector-h { display: none; } .flow-line-h { display: none; }
+  .scenario-card blockquote {
+    border-left: 2px solid rgba(37,99,235,0.4);
+    padding-left: 1rem;
+    margin: 0.75rem 0;
+    color: #e4e4e7 !important;
+    font-style: italic;
+    font-size: 0.9rem;
+    line-height: 1.6;
   }
 
-  .orbital-center {
-    animation: pulse-glow 3s ease-in-out infinite;
-    background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(88,28,135,0.4)) !important;
-    box-shadow: inset 0 0 20px rgba(124,58,237,0.3) !important;
+  /* Architecture simplified */
+  .arch-step {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    backdrop-filter: blur(12px);
+    transition: all 0.4s var(--ease-out-expo);
   }
-  @keyframes pulse-glow {
-    0%, 100% { box-shadow: 0 0 30px rgba(124,58,237,0.2), inset 0 0 20px rgba(124,58,237,0.3); transform: scale(1); }
-    50% { box-shadow: 0 0 50px rgba(124,58,237,0.5), inset 0 0 30px rgba(124,58,237,0.5); transform: scale(1.05); }
+  .arch-step:hover {
+    border-color: rgba(37,99,235,0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px var(--accent-glow);
   }
-  .orbital-container > div.border { border: 1px dashed rgba(255,255,255,0.08) !important; }
-  .orbit-inner { animation: orbit-spin 40s linear infinite; border-radius: 50%; }
-  .orbit-outer { animation: orbit-spin 60s linear infinite reverse; border-radius: 50%; }
-  @keyframes orbit-spin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
-  .orbit-inner .orbit-item { animation: counter-spin 40s linear infinite; }
-  .orbit-outer .orbit-item { animation: counter-spin 60s linear infinite reverse; }
-  @keyframes counter-spin { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
-  .orbital-container:hover .orbit-inner, .orbital-container:hover .orbit-outer,
-  .orbital-container:hover .orbit-inner .orbit-item, .orbital-container:hover .orbit-outer .orbit-item {
-    animation-play-state: paused;
+  .arch-connector {
+    width: 2px; height: 2rem; margin: 0 auto;
+    background: linear-gradient(to bottom, rgba(37,99,235,0.3), rgba(37,99,235,0.1));
+    position: relative;
   }
-  .orbit-item > div {
-    background: linear-gradient(180deg, rgba(30,30,35,0.9) 0%, rgba(15,15,20,0.95) 100%) !important;
-    border: 1px solid rgba(255,255,255,0.1) !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 4px 12px rgba(0,0,0,0.5) !important;
-    backdrop-filter: blur(4px); transition: all 0.3s var(--ease-out-expo) !important;
+  .arch-connector::after {
+    content: ''; position: absolute; width: 2px; height: 8px;
+    background: linear-gradient(to bottom, transparent, #3b82f6);
+    box-shadow: 0 0 8px #3b82f6;
+    animation: flowDown 2s ease-in-out infinite; left: 0;
   }
-  .orbit-item:hover > div {
-    border-color: rgba(124,58,237,0.5) !important; color: #fff !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 0 20px rgba(124,58,237,0.4) !important;
-    transform: scale(1.1);
+  @keyframes flowDown { 0% { top: -8px; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+  .arch-connector-h {
+    width: 2rem; height: 2px;
+    background: linear-gradient(to right, rgba(37,99,235,0.3), rgba(37,99,235,0.1));
+  }
+
+  /* FAQ */
+  .faq-item {
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    transition: all 0.3s var(--ease-out-expo);
+  }
+  .faq-item:hover { border-color: rgba(37,99,235,0.2); }
+  .faq-item summary {
+    cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center;
+    padding: 1.25rem 1.5rem; font-weight: 600; font-size: 0.95rem;
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after {
+    content: '+'; font-size: 1.25rem; color: var(--text-secondary);
+    transition: transform 0.3s ease;
+  }
+  .faq-item[open] summary::after { transform: rotate(45deg); }
+  .faq-item .faq-answer {
+    padding: 0 1.5rem 1.25rem; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.7;
   }
 
   #installation .bg-surface-light {
@@ -312,100 +325,50 @@
   .footer-gradient::before {
     content: ''; position: absolute; inset: 0;
     background:
-      radial-gradient(ellipse 80% 60% at 85% 100%, rgba(124,58,237,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 80% 60% at 85% 100%, rgba(37,99,235,0.15) 0%, transparent 60%),
       radial-gradient(ellipse 60% 50% at 15% 80%, rgba(56,189,248,0.08) 0%, transparent 55%),
-      radial-gradient(ellipse 70% 55% at 50% 10%, rgba(124,58,237,0.05) 0%, transparent 50%);
+      radial-gradient(ellipse 70% 55% at 50% 10%, rgba(37,99,235,0.05) 0%, transparent 50%);
     pointer-events: none; z-index: 0;
   }
   .footer-gradient > div { position: relative; z-index: 10; }
 
-  /* ===== Scroll-Reactive Multi-Image System ===== */
-
   /* Section background layers */
   .section-bg {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
+    position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
   }
   .section-bg img {
-    position: absolute;
-    width: 100%;
-    height: 120%;
-    top: -10%;
-    left: 0;
-    object-fit: cover;
-    will-change: transform, opacity;
-    transition: none;
+    position: absolute; width: 100%; height: 120%; top: -10%; left: 0;
+    object-fit: cover; will-change: transform, opacity; transition: none;
+    filter: hue-rotate(-40deg) saturate(0.85);
   }
-  .section-bg .bg-overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-  }
+  .section-bg .bg-overlay { position: absolute; inset: 0; z-index: 1; }
 
-  /* Smoke transition dividers between sections */
   .smoke-divider {
-    position: relative;
-    height: 200px;
-    margin: -100px 0;
-    z-index: 5;
-    overflow: hidden;
-    pointer-events: none;
+    position: relative; height: 200px; margin: -100px 0; z-index: 5; overflow: hidden; pointer-events: none;
   }
   .smoke-divider img {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0;
-    will-change: opacity, transform;
-    transition: none;
+    position: absolute; width: 100%; height: 100%; object-fit: cover;
+    opacity: 0; will-change: opacity, transform; transition: none;
+    filter: hue-rotate(-40deg);
   }
-  .smoke-divider .smoke-top {
-    transform: scaleY(-1);
-    top: 0;
-  }
-  .smoke-divider .smoke-bottom {
-    bottom: 0;
-  }
+  .smoke-divider .smoke-top { transform: scaleY(-1); top: 0; }
+  .smoke-divider .smoke-bottom { bottom: 0; }
 
-  /* Parallax depth layers */
-  .parallax-layer {
-    position: absolute;
-    inset: 0;
-    will-change: transform;
-    pointer-events: none;
-  }
+  .parallax-layer { position: absolute; inset: 0; will-change: transform; pointer-events: none; }
 
-  /* Section-specific bg treatments */
   #demo { position: relative; overflow: hidden; }
   #features { position: relative; overflow: hidden; }
   #architecture { position: relative; overflow: hidden; }
-  #tech-stack { position: relative; overflow: hidden; }
   #installation { position: relative; overflow: hidden; }
 
-  /* Scroll progress indicator */
   .scroll-progress {
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: 2px;
-    background: linear-gradient(90deg, #7c3aed, #a78bfa, #7c3aed);
-    z-index: 100;
-    transform-origin: left;
-    will-change: transform;
+    position: fixed; top: 0; left: 0; height: 2px;
+    background: linear-gradient(90deg, #2563eb, #3b82f6, #2563eb);
+    z-index: 100; transform-origin: left; will-change: transform;
   }
 
-  /* Reveal mask for sections */
-  .section-reveal {
-    clip-path: inset(0 0 100% 0);
-    transition: clip-path 0.8s var(--ease-out-expo);
-  }
-  .section-reveal.revealed {
-    clip-path: inset(0 0 0% 0);
-  }
+  .section-reveal { clip-path: inset(0 0 100% 0); transition: clip-path 0.8s var(--ease-out-expo); }
+  .section-reveal.revealed { clip-path: inset(0 0 0% 0); }
 
   nav {
     background: rgba(3,3,5,0.6) !important;
@@ -416,6 +379,54 @@
   section.bg-surface-light\/30 {
     background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.01) 50%, transparent) !important;
   }
+
+  /* Nav Link Underline Slide */
+  nav a[href^="#"] { position: relative; }
+  nav a[href^="#"]::after {
+    content: ''; position: absolute; bottom: -4px; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, #2563eb, #3b82f6);
+    transform: scaleX(0); transform-origin: center;
+    transition: transform 0.3s var(--ease-out-expo); border-radius: 1px;
+  }
+  nav a[href^="#"]:hover::after { transform: scaleX(1); }
+
+  /* Title Shimmer */
+  .title-shimmer { display: inline-block; background-clip: text !important; -webkit-background-clip: text !important; color: inherit; }
+  .title-shimmer:hover {
+    background-image: linear-gradient(90deg, currentColor 0%, currentColor 30%, #3b82f6 45%, #2563eb 55%, currentColor 70%, currentColor 100%);
+    background-size: 250% 100%;
+    -webkit-text-fill-color: transparent;
+    animation: shimmerSweep 0.8s ease forwards;
+  }
+  @keyframes shimmerSweep { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+
+  /* Footer Clip-Path */
+  #footer .section-bg img { clip-path: circle(0% at 50% 50%); will-change: clip-path, transform, opacity; }
+
+  /* Mobile: disable heavy hover */
+  @media (hover: none) and (pointer: coarse) {
+    .feature-card::after { display: none !important; }
+    nav a[href^="#"]::after { display: none; }
+  }
+
+  /* Reduced Motion */
+  @media (prefers-reduced-motion: reduce) {
+    .feature-card::after { display: none !important; }
+    nav a[href^="#"]::after { display: none !important; }
+    .title-shimmer:hover { animation: none !important; -webkit-text-fill-color: currentColor !important; background-image: none !important; }
+    #footer .section-bg img { clip-path: none !important; }
+    .section-bg img { filter: none !important; }
+    .hero-gradient { background-size: cover !important; background-position: center !important; }
+  }
+
+  /* Will-change */
+  .hero-gradient { will-change: background-size, background-position; }
+  #demo .section-bg img { will-change: transform, opacity, filter; }
+  #features .section-bg img { will-change: transform, opacity, filter; }
+  #architecture .section-bg img { will-change: transform, opacity; }
+
+  /* Mr. Stack logo */
+  .logo-icon { display: inline-flex; align-items: center; gap: 0.5rem; }
   </style>
 </head>
 <body class="bg-surface text-white font-sans antialiased">
@@ -426,9 +437,15 @@
   <!-- Navigation -->
   <nav id="nav" class="fixed top-0 left-0 w-full z-50 backdrop-blur-md bg-[#0a0a0b]/80 border-b border-transparent transition-colors duration-300" aria-label="Main navigation">
     <div class="max-w-6xl mx-auto flex items-center justify-between py-4 px-6">
-      <a href="#" class="text-accent font-extrabold text-xl tracking-tight">Clawdoos</a>
+      <a href="#" class="logo-icon text-accent font-extrabold text-xl tracking-tight">
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="4" y="20" width="24" height="5" rx="1.5" fill="#2563eb"/>
+          <rect x="7" y="13" width="18" height="5" rx="1.5" fill="#3b82f6"/>
+          <rect x="10" y="6" width="12" height="5" rx="1.5" fill="#60a5fa"/>
+        </svg>
+        Mr. Stack
+      </a>
 
-      <!-- Desktop links (hidden on mobile) -->
       <div class="hidden md:flex items-center gap-6">
         <a href="#features" class="text-sm text-gray-400 hover:text-white transition">Features</a>
         <a href="#architecture" class="text-sm text-gray-400 hover:text-white transition">Architecture</a>
@@ -439,7 +456,6 @@
         </a>
       </div>
 
-      <!-- Mobile hamburger button (hidden on desktop) -->
       <button id="mobile-menu-btn" class="md:hidden text-gray-400 hover:text-white" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-menu">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
@@ -447,7 +463,6 @@
       </button>
     </div>
 
-    <!-- Mobile menu (initially hidden) -->
     <div id="mobile-menu" class="hidden md:hidden absolute top-full left-0 w-full bg-surface/95 backdrop-blur-lg border-b border-white/10 py-4" role="navigation" aria-label="Mobile navigation">
       <div class="flex flex-col items-center gap-4">
         <a href="#features" class="text-sm text-gray-400 hover:text-white transition mobile-nav-link">Features</a>
@@ -459,90 +474,90 @@
   </nav>
 
   <main>
-  <!-- Hero -->
+  <!-- ==================== HERO ==================== -->
   <section id="hero" class="hero-gradient hero-noise relative min-h-screen flex flex-col items-center justify-center overflow-hidden pt-20">
-    <!-- Code Particles -->
+    <!-- Constellation Canvas -->
+    <canvas id="constellation" class="absolute inset-0 z-[1] pointer-events-none" aria-hidden="true"></canvas>
     <span class="particle" aria-hidden="true" style="top:15%; left:10%; animation-delay:0s; animation-duration:12s; font-size:1.4rem; opacity:0.12;">&#60;&#62;</span>
     <span class="particle" aria-hidden="true" style="top:25%; left:85%; animation-delay:2s; animation-duration:15s; font-size:1.1rem; opacity:0.08;">{}</span>
     <span class="particle" aria-hidden="true" style="top:70%; left:20%; animation-delay:4s; animation-duration:14s; font-size:1.6rem; opacity:0.10;">//</span>
     <span class="particle" aria-hidden="true" style="top:60%; left:75%; animation-delay:1s; animation-duration:11s; font-size:1rem; opacity:0.15;">=&gt;</span>
     <span class="particle" aria-hidden="true" style="top:40%; left:5%; animation-delay:6s; animation-duration:16s; font-size:1.3rem; opacity:0.09;">()</span>
     <span class="particle" aria-hidden="true" style="top:80%; left:55%; animation-delay:3s; animation-duration:13s; font-size:1.8rem; opacity:0.08;">[]</span>
-    <span class="particle" aria-hidden="true" style="top:10%; left:50%; animation-delay:5s; animation-duration:18s; font-size:1.2rem; opacity:0.14;">&amp;&amp;</span>
-    <span class="particle" aria-hidden="true" style="top:50%; left:40%; animation-delay:7s; animation-duration:10s; font-size:1.5rem; opacity:0.10;">**</span>
 
     <div class="relative z-10 text-center px-6 max-w-4xl mx-auto">
-      <h1 class="text-5xl md:text-7xl font-extrabold leading-tight mb-6">
-        Your <span class="bg-gradient-to-r from-accent-light via-accent to-purple-300 bg-clip-text text-transparent">AI Dev Partner</span>,<br />
-        Always in Your Pocket.
+      <h1 class="text-4xl md:text-6xl lg:text-7xl font-extrabold leading-tight mb-6">
+        단순한 챗봇이 아닙니다.<br/>
+        <span class="text-shimmer">먼저 제안하는</span> AI 파트너.
       </h1>
       <p class="text-lg md:text-xl text-gray-400 mb-10 max-w-2xl mx-auto">
-        Claude Code를 텔레그램에서. 어디서든 코드 리뷰, 디버깅, 프로젝트 관리를 AI 파트너와 함께.
+        당신의 코드를 이해하고, 작업 패턴을 학습하고, 선제적으로 행동합니다.<br class="hidden md:block"/>
+        Claude Code 기반 텔레그램 AI 에이전트.
       </p>
       <div class="flex gap-4 justify-center flex-wrap">
         <a href="https://github.com/whynowlab/claude-code-telegram" target="_blank" rel="noopener noreferrer"
            class="bg-accent hover:bg-accent-dark text-white px-8 py-3 rounded-lg font-semibold transition inline-flex items-center gap-2">
           <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-          Star on GitHub
+          GitHub에서 시작하기
         </a>
         <a href="#installation"
            class="border border-white/20 hover:border-white/40 text-white px-8 py-3 rounded-lg font-semibold transition">
-          Get Started
+          5분 설치 가이드
         </a>
       </div>
 
+      <!-- Social Proof Bar -->
+      <div class="mt-10 flex items-center gap-4 md:gap-6 text-xs md:text-sm text-gray-500 justify-center flex-wrap">
+        <span class="inline-flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Free &amp; Open Source
+        </span>
+        <span class="text-gray-700">|</span>
+        <span>MIT License</span>
+        <span class="text-gray-700">|</span>
+        <span>Powered by Claude</span>
+        <span class="text-gray-700">|</span>
+        <span>Python 3.11+</span>
+      </div>
+
       <!-- Chat Mockup -->
-      <div id="chat-mockup" class="w-full max-w-lg mx-auto mt-12 p-6 backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl shadow-[0_0_60px_rgba(124,58,237,0.15)]">
-        <!-- Chat Header -->
+      <div id="chat-mockup" class="w-full max-w-lg mx-auto mt-12 p-6 backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl shadow-[0_0_60px_rgba(37,99,235,0.15)]">
         <div class="flex items-center gap-3 border-b border-white/10 pb-3 mb-4">
           <span class="w-2.5 h-2.5 bg-green-400 rounded-full flex-shrink-0"></span>
           <div class="text-left">
-            <div class="text-sm font-semibold text-white">@clawdoos_bot</div>
-            <div class="text-xs text-gray-500">AI Assistant</div>
+            <div class="text-sm font-semibold text-white">Mr. Stack Bot</div>
+            <div class="text-xs text-gray-500">AI Agent</div>
           </div>
         </div>
-
-        <!-- Chat Messages -->
         <div id="chat-messages" class="space-y-3">
-          <!-- Message 1: User -->
           <div class="chat-message flex justify-end" data-delay="0">
             <div class="bg-accent/80 rounded-2xl rounded-br-md px-4 py-2 max-w-[80%] text-sm text-left">
-              이 코드 리뷰해줘 &#x1F50D;
+              이 코드 리뷰해줘
             </div>
           </div>
-
-          <!-- Typing Indicator 1 -->
           <div class="typing-indicator flex gap-1 px-4 py-3" data-before="1">
             <span class="dot w-2 h-2 bg-gray-400 rounded-full" style="animation-delay:0s"></span>
             <span class="dot w-2 h-2 bg-gray-400 rounded-full" style="animation-delay:0.15s"></span>
             <span class="dot w-2 h-2 bg-gray-400 rounded-full" style="animation-delay:0.3s"></span>
           </div>
-
-          <!-- Message 2: Bot -->
           <div class="chat-message flex justify-start" data-delay="2300">
             <div class="bg-surface-lighter rounded-2xl rounded-bl-md px-4 py-2 max-w-[80%] text-sm text-left">
               <span class="font-semibold">auth.py 분석 완료</span><br /><br />
-              &#9888;&#65039; Line 23: SQL injection 취약점 발견<br />
+              &#9888;&#65039; Line 23: SQL injection 취약점<br />
               &#9888;&#65039; Line 45: 하드코딩된 시크릿 키<br />
               &#9989; 수정 패치 생성 완료
             </div>
           </div>
-
-          <!-- Message 3: User -->
           <div class="chat-message flex justify-end" data-delay="4000">
             <div class="bg-accent/80 rounded-2xl rounded-br-md px-4 py-2 max-w-[80%] text-sm text-left">
               바로 적용해줘
             </div>
           </div>
-
-          <!-- Typing Indicator 2 -->
           <div class="typing-indicator flex gap-1 px-4 py-3" data-before="3">
             <span class="dot w-2 h-2 bg-gray-400 rounded-full" style="animation-delay:0s"></span>
             <span class="dot w-2 h-2 bg-gray-400 rounded-full" style="animation-delay:0.15s"></span>
             <span class="dot w-2 h-2 bg-gray-400 rounded-full" style="animation-delay:0.3s"></span>
           </div>
-
-          <!-- Message 4: Bot -->
           <div class="chat-message flex justify-start" data-delay="6300">
             <div class="bg-surface-lighter rounded-2xl rounded-bl-md px-4 py-2 max-w-[80%] text-sm text-left">
               &#9989; 패치 적용 완료<br />
@@ -552,21 +567,46 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
 
-      <div class="mt-16 flex items-center gap-3 text-sm text-gray-500 justify-center">
-        <span>Python</span>
-        <span>&middot;</span>
-        <span>Claude</span>
-        <span>&middot;</span>
-        <span>Telegram</span>
-        <span>&middot;</span>
-        <span>MCP</span>
+  <!-- ==================== 이건 다릅니다 ==================== -->
+  <div class="smoke-divider" data-scroll-smoke>
+    <img src="transition-smoke.png" class="smoke-top" alt="" />
+    <img src="transition-smoke.png" class="smoke-bottom" alt="" />
+  </div>
+
+  <section id="scenarios" class="py-24 px-6">
+    <div class="max-w-5xl mx-auto">
+      <h2 class="text-4xl md:text-5xl font-extrabold text-center mb-4">당신이 자는 동안에도 일합니다</h2>
+      <p class="text-gray-400 text-center mb-16 text-lg">단순한 명령-응답이 아닌, 선제적 AI 파트너</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Scenario 1 -->
+        <div class="scenario-card rounded-2xl p-6 md:p-8">
+          <span class="scenario-time">새벽 3:00</span>
+          <blockquote>"어제 커밋에 SQL injection 취약점이 있어요. 패치 만들어뒀습니다."</blockquote>
+          <p class="text-sm text-gray-500 leading-relaxed">Jarvis Mode가 코드 패턴을 분석하고,<br/>위험을 감지하면 <strong class="text-gray-300">선제적으로 알림</strong></p>
+        </div>
+
+        <!-- Scenario 2 -->
+        <div class="scenario-card rounded-2xl p-6 md:p-8">
+          <span class="scenario-time">출근길 08:30</span>
+          <blockquote>"에러 로그 붙여넣기 → 30초 만에 원인 분석 + 수정 코드 도착"</blockquote>
+          <p class="text-sm text-gray-500 leading-relaxed">클립보드 모니터가 복사 감지,<br/><strong class="text-gray-300">자동 전송 + 즉시 분석</strong></p>
+        </div>
+
+        <!-- Scenario 3 -->
+        <div class="scenario-card rounded-2xl p-6 md:p-8">
+          <span class="scenario-time">월요일 08:00</span>
+          <blockquote>"주말 동안 GitHub 이슈 3건, PR 리뷰 2건. 우선순위 정리해뒀습니다."</blockquote>
+          <p class="text-sm text-gray-500 leading-relaxed">9개 스케줄러가 24/7 가동,<br/><strong class="text-gray-300">모닝 브리핑 자동 전송</strong></p>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Demo -->
-  <!-- Smoke transition: Hero → Demo -->
+  <!-- ==================== DEMO ==================== -->
   <div class="smoke-divider" data-scroll-smoke>
     <img src="transition-smoke.png" class="smoke-top" alt="" />
     <img src="transition-smoke.png" class="smoke-bottom" alt="" />
@@ -578,19 +618,15 @@
       <div class="bg-overlay" style="background: linear-gradient(180deg, var(--bg-dark) 0%, rgba(3,3,5,0.4) 30%, rgba(3,3,5,0.4) 70%, var(--bg-dark) 100%);"></div>
     </div>
     <div class="max-w-5xl mx-auto relative z-10">
-      <!-- Title -->
-      <h2 class="text-4xl md:text-5xl font-extrabold text-center mb-12">See it in Action</h2>
+      <h2 class="text-4xl md:text-5xl font-extrabold text-center mb-12">직접 확인하세요</h2>
 
-      <!-- Tab Buttons -->
       <div class="flex justify-center gap-2 mb-12">
-        <button data-tab="code-review" class="px-4 py-2 text-xs md:px-6 md:py-3 md:text-sm rounded-full font-medium transition bg-accent text-white">Code Review</button>
-        <button data-tab="git-ops" class="px-4 py-2 text-xs md:px-6 md:py-3 md:text-sm rounded-full font-medium transition bg-surface-lighter text-gray-400 hover:text-white">Git Ops</button>
-        <button data-tab="jarvis" class="px-4 py-2 text-xs md:px-6 md:py-3 md:text-sm rounded-full font-medium transition bg-surface-lighter text-gray-400 hover:text-white">Jarvis Mode</button>
+        <button data-tab="code-review" class="px-4 py-2 text-xs md:px-6 md:py-3 md:text-sm rounded-full font-medium transition bg-accent text-white">코드 리뷰</button>
+        <button data-tab="git-ops" class="px-4 py-2 text-xs md:px-6 md:py-3 md:text-sm rounded-full font-medium transition bg-surface-lighter text-gray-400 hover:text-white">Git 작업</button>
+        <button data-tab="jarvis" class="px-4 py-2 text-xs md:px-6 md:py-3 md:text-sm rounded-full font-medium transition bg-surface-lighter text-gray-400 hover:text-white">Jarvis 모드</button>
       </div>
 
-      <!-- Tab Content Area -->
       <div class="bg-surface-light rounded-3xl border border-white/10 p-8 max-w-2xl mx-auto">
-        <!-- Phone Status Bar -->
         <div class="flex items-center justify-between text-xs text-gray-500 mb-6 px-2">
           <span>9:41</span>
           <div class="flex items-center gap-1.5">
@@ -599,21 +635,10 @@
           </div>
         </div>
 
-        <!-- Tab 1: Code Review -->
         <div data-tab-content="code-review" class="tab-content space-y-3">
-          <!-- User -->
-          <div class="flex justify-end">
-            <div class="bg-accent/80 rounded-2xl rounded-br-md px-4 py-2 max-w-[80%] text-sm text-left">/cd ~/my-project</div>
-          </div>
-          <!-- Bot -->
-          <div class="flex justify-start">
-            <div class="bg-surface-lighter rounded-2xl rounded-bl-md px-4 py-2 max-w-[80%] text-sm text-left">&#x1F4C2; Changed to ~/my-project</div>
-          </div>
-          <!-- User -->
-          <div class="flex justify-end">
-            <div class="bg-accent/80 rounded-2xl rounded-br-md px-4 py-2 max-w-[80%] text-sm text-left">auth.py 보안 이슈 있는지 봐줘</div>
-          </div>
-          <!-- Bot -->
+          <div class="flex justify-end"><div class="bg-accent/80 rounded-2xl rounded-br-md px-4 py-2 max-w-[80%] text-sm text-left">/cd ~/my-project</div></div>
+          <div class="flex justify-start"><div class="bg-surface-lighter rounded-2xl rounded-bl-md px-4 py-2 max-w-[80%] text-sm text-left">&#x1F4C2; Changed to ~/my-project</div></div>
+          <div class="flex justify-end"><div class="bg-accent/80 rounded-2xl rounded-br-md px-4 py-2 max-w-[80%] text-sm text-left">auth.py 보안 이슈 있는지 봐줘</div></div>
           <div class="flex justify-start">
             <div class="bg-surface-lighter rounded-2xl rounded-bl-md px-4 py-2 max-w-[80%] text-sm text-left">
               &#x1F50D; Analyzing auth.py...<br /><br />
@@ -624,58 +649,36 @@
           </div>
         </div>
 
-        <!-- Tab 2: Git Ops -->
         <div data-tab-content="git-ops" class="tab-content hidden space-y-3">
-          <!-- User -->
-          <div class="flex justify-end">
-            <div class="bg-accent/80 rounded-2xl rounded-br-md px-4 py-2 max-w-[80%] text-sm text-left">/git status</div>
-          </div>
-          <!-- Bot -->
+          <div class="flex justify-end"><div class="bg-accent/80 rounded-2xl rounded-br-md px-4 py-2 max-w-[80%] text-sm text-left">/git status</div></div>
           <div class="flex justify-start">
             <div class="bg-surface-lighter rounded-2xl rounded-bl-md px-4 py-2 max-w-[80%] text-sm text-left">
-              &#x1F4CA; Branch: feature/auth<br />
-              Modified: 3 files<br />
-              Staged: 1 file
+              &#x1F4CA; Branch: feature/auth<br />Modified: 3 files<br />Staged: 1 file
             </div>
           </div>
-          <!-- User -->
-          <div class="flex justify-end">
-            <div class="bg-accent/80 rounded-2xl rounded-br-md px-4 py-2 max-w-[80%] text-sm text-left">커밋하고 PR 만들어줘</div>
-          </div>
-          <!-- Bot -->
+          <div class="flex justify-end"><div class="bg-accent/80 rounded-2xl rounded-br-md px-4 py-2 max-w-[80%] text-sm text-left">커밋하고 PR 만들어줘</div></div>
           <div class="flex justify-start">
             <div class="bg-surface-lighter rounded-2xl rounded-bl-md px-4 py-2 max-w-[80%] text-sm text-left">
-              &#9989; Committed: "feat: add JWT auth"<br />
-              &#x1F517; PR #42 created &rarr; github.com/...
+              &#9989; Committed: "feat: add JWT auth"<br />&#x1F517; PR #42 created &rarr; github.com/...
             </div>
           </div>
         </div>
 
-        <!-- Tab 3: Jarvis Mode -->
         <div data-tab-content="jarvis" class="tab-content hidden space-y-3">
-          <!-- Bot (proactive) -->
           <div class="flex justify-start">
             <div class="bg-surface-lighter rounded-2xl rounded-bl-md px-4 py-2 max-w-[80%] text-sm text-left">
-              &#x1F9E0; 3시간째 auth.py 작업 중이시네요.<br />
-              관련 테스트가 아직 없습니다.<br />
-              테스트 작성을 도와드릴까요?
+              &#x1F9E0; 3시간째 auth.py 작업 중이시네요.<br />관련 테스트가 아직 없습니다.<br />테스트 작성을 도와드릴까요?
             </div>
           </div>
-          <!-- User -->
-          <div class="flex justify-end">
-            <div class="bg-accent/80 rounded-2xl rounded-br-md px-4 py-2 max-w-[80%] text-sm text-left">응 해줘</div>
-          </div>
-          <!-- Bot -->
+          <div class="flex justify-end"><div class="bg-accent/80 rounded-2xl rounded-br-md px-4 py-2 max-w-[80%] text-sm text-left">응 해줘</div></div>
           <div class="flex justify-start">
             <div class="bg-surface-lighter rounded-2xl rounded-bl-md px-4 py-2 max-w-[80%] text-sm text-left">
-              &#9989; test_auth.py 생성 완료<br />
-              Coverage: 82% &rarr; 94%
+              &#9989; test_auth.py 생성 완료<br />Coverage: 82% &rarr; 94%
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Terminal Install Command -->
       <div class="mt-12 max-w-xl mx-auto">
         <div class="bg-surface-lighter rounded-xl p-4 font-mono text-sm border border-white/5">
           <span class="text-green-400">$</span>
@@ -686,8 +689,7 @@
     </div>
   </section>
 
-  <!-- Features -->
-  <!-- Smoke transition: Demo → Features -->
+  <!-- ==================== FEATURES ==================== -->
   <div class="smoke-divider" data-scroll-smoke>
     <img src="transition-smoke.png" class="smoke-top" alt="" />
     <img src="transition-smoke.png" class="smoke-bottom" alt="" />
@@ -699,58 +701,52 @@
       <div class="bg-overlay" style="background: linear-gradient(180deg, var(--bg-dark) 0%, rgba(3,3,5,0.3) 25%, rgba(3,3,5,0.3) 75%, var(--bg-dark) 100%);"></div>
     </div>
     <div class="max-w-6xl mx-auto relative z-10">
-      <h2 class="text-4xl md:text-5xl font-extrabold text-center mb-4">Built for Developers</h2>
-      <p class="text-gray-400 text-center mb-16 text-lg">프로덕션 레벨 기능을 텔레그램에서</p>
+      <h2 class="text-4xl md:text-5xl font-extrabold text-center mb-4">프로덕션 레벨 기능</h2>
+      <p class="text-gray-400 text-center mb-16 text-lg">단순 래퍼가 아닌, 완전한 에이전트 시스템</p>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
-        <!-- Card 1: Jarvis Mode -->
-        <div class="feature-card group bg-surface-light border border-white/5 rounded-2xl p-8 hover:border-accent/30 transition-all duration-300 hover:shadow-[0_0_30px_rgba(124,58,237,0.1)]">
-          <div class="w-12 h-12 mb-6 text-accent group-hover:drop-shadow-[0_0_8px_rgba(124,58,237,0.5)] transition-all">
+        <div class="feature-card group bg-surface-light border border-white/5 rounded-2xl p-8 hover:border-accent/30 transition-all duration-300">
+          <div class="w-12 h-12 mb-6 text-accent group-hover:drop-shadow-[0_0_8px_rgba(37,99,235,0.5)] transition-all">
             <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4c-7.2 0-13 5.8-13 13 0 4.5 2.3 8.5 5.8 10.8.5.3.8.9.8 1.5V32h12.8v-2.7c0-.6.3-1.2.8-1.5C34.7 25.5 37 21.5 37 17c0-7.2-5.8-13-13-13z"/><path d="M18 36h12M20 40h8"/><circle cx="24" cy="16" r="3"/><path d="M24 13v-2M29 16h2M19 16h-2M27.5 12.5l1.5-1.5M20.5 12.5l-1.5-1.5"/></svg>
           </div>
           <h3 class="text-xl font-bold mb-3">Jarvis Mode</h3>
           <p class="text-gray-400 text-sm leading-relaxed">작업 패턴을 학습하고, 선제적으로 제안합니다. 일일 코칭 리포트로 생산성을 추적하세요.</p>
         </div>
 
-        <!-- Card 2: Clipboard Monitor -->
-        <div class="feature-card group bg-surface-light border border-white/5 rounded-2xl p-8 hover:border-accent/30 transition-all duration-300 hover:shadow-[0_0_30px_rgba(124,58,237,0.1)]">
-          <div class="w-12 h-12 mb-6 text-accent group-hover:drop-shadow-[0_0_8px_rgba(124,58,237,0.5)] transition-all">
+        <div class="feature-card group bg-surface-light border border-white/5 rounded-2xl p-8 hover:border-accent/30 transition-all duration-300">
+          <div class="w-12 h-12 mb-6 text-accent group-hover:drop-shadow-[0_0_8px_rgba(37,99,235,0.5)] transition-all">
             <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="8" width="28" height="34" rx="3"/><path d="M18 8V6a4 4 0 0 1 8 0v2"/><path d="M18 4h12v6H18z" fill="none"/><path d="M20 22h8M20 28h5"/><circle cx="34" cy="20" r="6"/><path d="M34 14v3M31 17h6"/></svg>
           </div>
           <h3 class="text-xl font-bold mb-3">Clipboard Monitor</h3>
           <p class="text-gray-400 text-sm leading-relaxed">복사만 하면 자동 전송. 파일, 코드, 에러 로그를 즉시 분석합니다.</p>
         </div>
 
-        <!-- Card 3: MCP Integration -->
-        <div class="feature-card group bg-surface-light border border-white/5 rounded-2xl p-8 hover:border-accent/30 transition-all duration-300 hover:shadow-[0_0_30px_rgba(124,58,237,0.1)]">
-          <div class="w-12 h-12 mb-6 text-accent group-hover:drop-shadow-[0_0_8px_rgba(124,58,237,0.5)] transition-all">
+        <div class="feature-card group bg-surface-light border border-white/5 rounded-2xl p-8 hover:border-accent/30 transition-all duration-300">
+          <div class="w-12 h-12 mb-6 text-accent group-hover:drop-shadow-[0_0_8px_rgba(37,99,235,0.5)] transition-all">
             <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="6"/><circle cx="10" cy="12" r="4"/><circle cx="38" cy="12" r="4"/><circle cx="10" cy="36" r="4"/><circle cx="38" cy="36" r="4"/><path d="M14 14l6.5 6.5M34 14l-6.5 6.5M14 34l6.5-6.5M34 34l-6.5-6.5"/></svg>
           </div>
           <h3 class="text-xl font-bold mb-3">MCP Integration</h3>
           <p class="text-gray-400 text-sm leading-relaxed">Google Calendar, Notion, 브라우저, AppleScript. 하나의 인터페이스로 모든 도구를 연결합니다.</p>
         </div>
 
-        <!-- Card 4: Enterprise Security -->
-        <div class="feature-card group bg-surface-light border border-white/5 rounded-2xl p-8 hover:border-accent/30 transition-all duration-300 hover:shadow-[0_0_30px_rgba(124,58,237,0.1)]">
-          <div class="w-12 h-12 mb-6 text-accent group-hover:drop-shadow-[0_0_8px_rgba(124,58,237,0.5)] transition-all">
+        <div class="feature-card group bg-surface-light border border-white/5 rounded-2xl p-8 hover:border-accent/30 transition-all duration-300">
+          <div class="w-12 h-12 mb-6 text-accent group-hover:drop-shadow-[0_0_8px_rgba(37,99,235,0.5)] transition-all">
             <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4L6 12v12c0 11 8 17.5 18 20 10-2.5 18-9 18-20V12L24 4z"/><rect x="19" y="20" width="10" height="10" rx="2"/><path d="M22 20v-3a2 2 0 0 1 4 0v3"/><circle cx="24" cy="25" r="1.5"/></svg>
           </div>
           <h3 class="text-xl font-bold mb-3">Enterprise Security</h3>
           <p class="text-gray-400 text-sm leading-relaxed">경로 보호, 감사 로그, Rate Limiting, 토큰 인증. 프로덕션 환경에 바로 투입 가능합니다.</p>
         </div>
 
-        <!-- Card 5: Job Scheduler -->
-        <div class="feature-card group bg-surface-light border border-white/5 rounded-2xl p-8 hover:border-accent/30 transition-all duration-300 hover:shadow-[0_0_30px_rgba(124,58,237,0.1)]">
-          <div class="w-12 h-12 mb-6 text-accent group-hover:drop-shadow-[0_0_8px_rgba(124,58,237,0.5)] transition-all">
+        <div class="feature-card group bg-surface-light border border-white/5 rounded-2xl p-8 hover:border-accent/30 transition-all duration-300">
+          <div class="w-12 h-12 mb-6 text-accent group-hover:drop-shadow-[0_0_8px_rgba(37,99,235,0.5)] transition-all">
             <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="24" r="14"/><path d="M20 14v10l7 7"/><rect x="28" y="8" width="14" height="14" rx="2"/><path d="M28 12h14M32 8v4M38 8v4M32 16h4"/></svg>
           </div>
           <h3 class="text-xl font-bold mb-3">Job Scheduler</h3>
           <p class="text-gray-400 text-sm leading-relaxed">9개 자동화 작업: 모닝 브리핑부터 GitHub 모니터링, Notion 동기화까지 24/7 가동됩니다.</p>
         </div>
 
-        <!-- Card 6: Project Threads -->
-        <div class="feature-card group bg-surface-light border border-white/5 rounded-2xl p-8 hover:border-accent/30 transition-all duration-300 hover:shadow-[0_0_30px_rgba(124,58,237,0.1)]">
-          <div class="w-12 h-12 mb-6 text-accent group-hover:drop-shadow-[0_0_8px_rgba(124,58,237,0.5)] transition-all">
+        <div class="feature-card group bg-surface-light border border-white/5 rounded-2xl p-8 hover:border-accent/30 transition-all duration-300">
+          <div class="w-12 h-12 mb-6 text-accent group-hover:drop-shadow-[0_0_8px_rgba(37,99,235,0.5)] transition-all">
             <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16h10l4-6h16l4 6h2v22H6V16z"/><path d="M6 16v-4a2 2 0 0 1 2-2h10l4 4h16a2 2 0 0 1 2 2v0"/><circle cx="24" cy="28" r="6"/><circle cx="24" cy="28" r="2"/><path d="M18 28h-4M30 28h4"/></svg>
           </div>
           <h3 class="text-xl font-bold mb-3">Project Threads</h3>
@@ -761,254 +757,75 @@
     </div>
   </section>
 
-  <!-- Architecture -->
-  <!-- Smoke transition: Features → Architecture -->
+  <!-- ==================== ARCHITECTURE (Simplified) ==================== -->
   <div class="smoke-divider" data-scroll-smoke>
     <img src="transition-smoke.png" class="smoke-top" alt="" />
     <img src="transition-smoke.png" class="smoke-bottom" alt="" />
   </div>
 
-  <section id="architecture" class="arch-section py-24 px-6">
+  <section id="architecture" class="py-24 px-6">
     <div class="section-bg" data-parallax="0.25">
       <img src="arch-bg.png" alt="" data-scroll-opacity />
       <div class="bg-overlay" style="background: linear-gradient(180deg, var(--bg-dark) 0%, rgba(3,3,5,0.35) 20%, rgba(3,3,5,0.35) 80%, var(--bg-dark) 100%);"></div>
     </div>
-    <div class="max-w-5xl mx-auto relative z-10">
-      <h2 class="text-4xl md:text-5xl font-extrabold text-center mb-4">How It Works</h2>
-      <p class="text-gray-400 text-center mb-16 text-lg">엔터프라이즈급 아키텍처를 텔레그램에서</p>
+    <div class="max-w-3xl mx-auto relative z-10">
+      <h2 class="text-4xl md:text-5xl font-extrabold text-center mb-4">어떻게 작동하나요?</h2>
+      <p class="text-gray-400 text-center mb-16 text-lg">3단계로 이해하는 Mr. Stack</p>
 
       <div class="flex flex-col items-center">
+        <!-- Step 1 -->
+        <div class="arch-step rounded-xl p-6 w-full max-w-md text-center">
+          <div class="text-3xl mb-3">&#x1F4AC;</div>
+          <h3 class="text-lg font-bold mb-2">텔레그램 메시지</h3>
+          <p class="text-sm text-gray-400">코드 리뷰, 디버깅, Git 작업을<br/>자연어로 요청합니다</p>
+        </div>
 
-        <!-- Row 1: Telegram -->
-        <div class="arch-row">
-          <div class="arch-node group relative" data-tooltip="텔레그램 메신저 인터페이스">
-            <div class="arch-box px-4 py-2 rounded-lg border border-blue-400 bg-blue-400/10 text-blue-300 text-sm font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-blue-400/20">
-              Telegram
-            </div>
+        <div class="arch-connector"></div>
+
+        <!-- Step 2 -->
+        <div class="arch-step rounded-xl p-6 w-full max-w-md text-center">
+          <div class="text-3xl mb-3">&#x1F9E0;</div>
+          <h3 class="text-lg font-bold mb-2">Mr. Stack 엔진</h3>
+          <p class="text-sm text-gray-400">Bot Core + Jarvis Engine이<br/>컨텍스트를 분석하고 Claude Code를 실행합니다</p>
+          <!-- Sub-components -->
+          <div class="flex flex-wrap justify-center gap-2 mt-4">
+            <span class="text-xs bg-accent/10 border border-accent/20 text-accent-light px-3 py-1 rounded-full">MCP</span>
+            <span class="text-xs bg-accent/10 border border-accent/20 text-accent-light px-3 py-1 rounded-full">Scheduler</span>
+            <span class="text-xs bg-accent/10 border border-accent/20 text-accent-light px-3 py-1 rounded-full">Pattern Learner</span>
+            <span class="text-xs bg-accent/10 border border-accent/20 text-accent-light px-3 py-1 rounded-full">Context Engine</span>
           </div>
         </div>
 
-        <!-- Connector -->
-        <div class="arch-connector-v flow-line"></div>
+        <div class="arch-connector"></div>
 
-        <!-- Row 2: Bot Core + Jarvis Engine -->
-        <div class="arch-row gap-6 md:gap-12 arch-row-split">
-          <div class="arch-node group relative" data-tooltip="메시지 라우팅 & 오케스트레이션">
-            <div class="arch-box px-4 py-2 rounded-lg border border-accent bg-accent/10 text-accent-light text-sm font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-accent/20">
-              Bot Core
-            </div>
-          </div>
-          <div class="arch-connector-h flow-line-h hidden md:block"></div>
-          <div class="arch-node group relative" data-tooltip="컨텍스트 인식 AI 파트너">
-            <div class="arch-box px-4 py-2 rounded-lg border border-purple-400 bg-purple-400/10 text-purple-300 text-sm font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-purple-400/20">
-              Jarvis Engine
-            </div>
-          </div>
+        <!-- Step 3 -->
+        <div class="arch-step rounded-xl p-6 w-full max-w-md text-center">
+          <div class="text-3xl mb-3">&#x2705;</div>
+          <h3 class="text-lg font-bold mb-2">결과 전달</h3>
+          <p class="text-sm text-gray-400">코드 패치, PR 생성, 분석 리포트를<br/>텔레그램으로 즉시 전달합니다</p>
         </div>
-
-        <!-- Connector -->
-        <div class="arch-connector-v flow-line"></div>
-
-        <!-- Row 3: Left cluster (Claude, EventBus, SQLite) + Right cluster (Context, Pattern, Coach) -->
-        <div class="arch-row gap-6 md:gap-12 arch-row-split">
-          <!-- Left cluster under Bot Core -->
-          <div class="arch-cluster flex-wrap justify-center">
-            <div class="arch-node group relative" data-tooltip="Anthropic Claude API 연동">
-              <div class="arch-box px-3 py-1.5 rounded-lg border border-purple-400 bg-purple-400/10 text-purple-300 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-purple-400/20">
-                Claude SDK
-              </div>
-            </div>
-            <div class="arch-node group relative" data-tooltip="비동기 이벤트 버스">
-              <div class="arch-box px-3 py-1.5 rounded-lg border border-gray-500 bg-gray-500/10 text-gray-400 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-gray-500/20">
-                EventBus
-              </div>
-            </div>
-            <div class="arch-node group relative" data-tooltip="세션 & 데이터 영속화">
-              <div class="arch-box px-3 py-1.5 rounded-lg border border-gray-500 bg-gray-500/10 text-gray-400 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-gray-500/20">
-                SQLite
-              </div>
-            </div>
-          </div>
-          <!-- Right cluster under Jarvis -->
-          <div class="arch-cluster flex-wrap justify-center">
-            <div class="arch-node group relative" data-tooltip="5분 주기 시스템 상태 폴링">
-              <div class="arch-box px-3 py-1.5 rounded-lg border border-purple-400 bg-purple-400/10 text-purple-300 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-purple-400/20">
-                Context
-              </div>
-            </div>
-            <div class="arch-node group relative" data-tooltip="작업 패턴 학습 & 분석">
-              <div class="arch-box px-3 py-1.5 rounded-lg border border-purple-400 bg-purple-400/10 text-purple-300 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-purple-400/20">
-                Pattern
-              </div>
-            </div>
-            <div class="arch-node group relative" data-tooltip="일일 생산성 코칭 리포트">
-              <div class="arch-box px-3 py-1.5 rounded-lg border border-purple-400 bg-purple-400/10 text-purple-300 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-purple-400/20">
-                Coach
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Connector -->
-        <div class="arch-connector-v flow-line"></div>
-
-        <!-- Row 4: MCP | Jobs | API -->
-        <div class="arch-row">
-          <div class="arch-node group relative" data-tooltip="Model Context Protocol 서버">
-            <div class="arch-box px-3 py-1.5 rounded-lg border border-cyan-400 bg-cyan-400/10 text-cyan-300 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-cyan-400/20">
-              MCP
-            </div>
-          </div>
-          <div class="arch-node group relative" data-tooltip="9개 스케줄드 작업">
-            <div class="arch-box px-3 py-1.5 rounded-lg border border-gray-500 bg-gray-500/10 text-gray-400 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-gray-500/20">
-              Jobs
-            </div>
-          </div>
-          <div class="arch-node group relative" data-tooltip="FastAPI 대시보드 & 웹훅">
-            <div class="arch-box px-3 py-1.5 rounded-lg border border-gray-500 bg-gray-500/10 text-gray-400 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-gray-500/20">
-              API
-            </div>
-          </div>
-        </div>
-
-        <!-- Connector -->
-        <div class="arch-connector-v flow-line"></div>
-
-        <!-- Row 5: Calendar | Notion | Playwright -->
-        <div class="arch-row">
-          <div class="arch-node group relative" data-tooltip="Google Calendar MCP">
-            <div class="arch-box px-3 py-1.5 rounded-lg border border-cyan-400 bg-cyan-400/10 text-cyan-300 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-cyan-400/20">
-              Calendar
-            </div>
-          </div>
-          <div class="arch-node group relative" data-tooltip="Notion 데이터베이스 MCP">
-            <div class="arch-box px-3 py-1.5 rounded-lg border border-cyan-400 bg-cyan-400/10 text-cyan-300 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-cyan-400/20">
-              Notion
-            </div>
-          </div>
-          <div class="arch-node group relative" data-tooltip="브라우저 자동화 MCP">
-            <div class="arch-box px-3 py-1.5 rounded-lg border border-cyan-400 bg-cyan-400/10 text-cyan-300 text-xs font-medium cursor-default transition-all hover:scale-105 hover:shadow-lg hover:shadow-cyan-400/20">
-              Playwright
-            </div>
-          </div>
-        </div>
-
       </div>
+
+      <p class="text-center mt-12">
+        <a href="https://github.com/whynowlab/claude-code-telegram" target="_blank" rel="noopener noreferrer" class="text-accent-light text-sm hover:underline inline-flex items-center gap-1">
+          상세 아키텍처 보기 &rarr;
+        </a>
+      </p>
     </div>
   </section>
 
-  <!-- Tech Stack -->
-  <!-- Smoke transition: Architecture → Tech Stack -->
+  <!-- ==================== INSTALLATION ==================== -->
   <div class="smoke-divider" data-scroll-smoke>
     <img src="transition-smoke.png" class="smoke-top" alt="" />
     <img src="transition-smoke.png" class="smoke-bottom" alt="" />
   </div>
 
-  <section id="tech-stack" class="py-24 px-6 bg-surface-light/30">
-    <div class="max-w-4xl mx-auto">
-      <h2 class="text-4xl md:text-5xl font-extrabold text-center mb-4">Powered By</h2>
-      <p class="text-gray-400 text-center mb-16 text-lg">검증된 기술 스택</p>
-
-      <!-- Mobile fallback grid (hidden on md+) -->
-      <div class="grid grid-cols-2 gap-4 md:hidden">
-        <div class="bg-surface-lighter border border-white/10 rounded-full px-4 py-2 text-xs font-medium text-gray-300 text-center">Telegram API</div>
-        <div class="bg-surface-lighter border border-white/10 rounded-full px-4 py-2 text-xs font-medium text-gray-300 text-center">Claude API</div>
-        <div class="bg-surface-lighter border border-white/10 rounded-full px-4 py-2 text-xs font-medium text-gray-300 text-center">SQLite</div>
-        <div class="bg-surface-lighter border border-white/10 rounded-full px-4 py-2 text-xs font-medium text-gray-300 text-center">FastAPI</div>
-        <div class="bg-surface-lighter border border-white/10 rounded-full px-4 py-2 text-xs font-medium text-gray-300 text-center">Calendar</div>
-        <div class="bg-surface-lighter border border-white/10 rounded-full px-4 py-2 text-xs font-medium text-gray-300 text-center">Notion</div>
-        <div class="bg-surface-lighter border border-white/10 rounded-full px-4 py-2 text-xs font-medium text-gray-300 text-center">Playwright</div>
-        <div class="bg-surface-lighter border border-white/10 rounded-full px-4 py-2 text-xs font-medium text-gray-300 text-center">AppleScript</div>
-      </div>
-
-      <!-- Orbital (hidden on mobile) -->
-      <div class="orbital-container hidden md:block relative mx-auto" style="width: 420px; height: 420px;">
-        <!-- Center robot -->
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
-          <div class="orbital-center w-20 h-20 bg-accent/20 border-2 border-accent rounded-full flex items-center justify-center">
-            <span class="text-3xl">&#x1F916;</span>
-          </div>
-        </div>
-
-        <!-- Inner orbit ring (visual) -->
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[240px] h-[240px] border border-white/5 rounded-full"></div>
-
-        <!-- Outer orbit ring (visual) -->
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] border border-white/5 rounded-full"></div>
-
-        <!-- Inner orbit items (rotate container) -->
-        <div class="orbit-inner absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[240px] h-[240px]">
-          <!-- Telegram API - top (12 o'clock) -->
-          <div class="orbit-item absolute" style="top: 0; left: 50%; transform: translateX(-50%) translateY(-50%);" data-tooltip="python-telegram-bot v20+">
-            <div class="bg-surface-lighter border border-white/10 rounded-full px-3 py-1.5 text-xs font-medium text-gray-300 whitespace-nowrap hover:border-accent/50 hover:text-white transition cursor-default">
-              Telegram API
-            </div>
-          </div>
-          <!-- Claude API - right (3 o'clock) -->
-          <div class="orbit-item absolute" style="top: 50%; right: 0; transform: translateX(50%) translateY(-50%);" data-tooltip="Anthropic SDK v0.40">
-            <div class="bg-surface-lighter border border-white/10 rounded-full px-3 py-1.5 text-xs font-medium text-gray-300 whitespace-nowrap hover:border-accent/50 hover:text-white transition cursor-default">
-              Claude API
-            </div>
-          </div>
-          <!-- SQLite - bottom (6 o'clock) -->
-          <div class="orbit-item absolute" style="bottom: 0; left: 50%; transform: translateX(-50%) translateY(50%);" data-tooltip="세션 &amp; 데이터 영속화">
-            <div class="bg-surface-lighter border border-white/10 rounded-full px-3 py-1.5 text-xs font-medium text-gray-300 whitespace-nowrap hover:border-accent/50 hover:text-white transition cursor-default">
-              SQLite
-            </div>
-          </div>
-          <!-- FastAPI - left (9 o'clock) -->
-          <div class="orbit-item absolute" style="top: 50%; left: 0; transform: translateX(-50%) translateY(-50%);" data-tooltip="API 서버 + 대시보드">
-            <div class="bg-surface-lighter border border-white/10 rounded-full px-3 py-1.5 text-xs font-medium text-gray-300 whitespace-nowrap hover:border-accent/50 hover:text-white transition cursor-default">
-              FastAPI
-            </div>
-          </div>
-        </div>
-
-        <!-- Outer orbit items (rotate container) -->
-        <div class="orbit-outer absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px]">
-          <!-- Calendar - top-right (45 deg) -->
-          <div class="orbit-item absolute" style="top: 14.6%; right: 14.6%; transform: translate(50%, -50%);" data-tooltip="Google Calendar MCP">
-            <div class="bg-surface-lighter border border-white/10 rounded-full px-3 py-1.5 text-xs font-medium text-gray-300 whitespace-nowrap hover:border-accent/50 hover:text-white transition cursor-default">
-              Calendar
-            </div>
-          </div>
-          <!-- Notion - bottom-right (135 deg) -->
-          <div class="orbit-item absolute" style="bottom: 14.6%; right: 14.6%; transform: translate(50%, 50%);" data-tooltip="Notion Database MCP">
-            <div class="bg-surface-lighter border border-white/10 rounded-full px-3 py-1.5 text-xs font-medium text-gray-300 whitespace-nowrap hover:border-accent/50 hover:text-white transition cursor-default">
-              Notion
-            </div>
-          </div>
-          <!-- Playwright - bottom-left (225 deg) -->
-          <div class="orbit-item absolute" style="bottom: 14.6%; left: 14.6%; transform: translate(-50%, 50%);" data-tooltip="브라우저 자동화">
-            <div class="bg-surface-lighter border border-white/10 rounded-full px-3 py-1.5 text-xs font-medium text-gray-300 whitespace-nowrap hover:border-accent/50 hover:text-white transition cursor-default">
-              Playwright
-            </div>
-          </div>
-          <!-- AppleScript - top-left (315 deg) -->
-          <div class="orbit-item absolute" style="top: 14.6%; left: 14.6%; transform: translate(-50%, -50%);" data-tooltip="macOS 시스템 제어">
-            <div class="bg-surface-lighter border border-white/10 rounded-full px-3 py-1.5 text-xs font-medium text-gray-300 whitespace-nowrap hover:border-accent/50 hover:text-white transition cursor-default">
-              AppleScript
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Smoke transition: Tech Stack → Installation -->
-  <div class="smoke-divider" data-scroll-smoke>
-    <img src="transition-smoke.png" class="smoke-top" alt="" />
-    <img src="transition-smoke.png" class="smoke-bottom" alt="" />
-  </div>
-
-  <!-- Installation -->
   <section id="installation" class="py-24 px-6">
     <div class="max-w-5xl mx-auto">
-      <h2 class="text-4xl md:text-5xl font-extrabold text-center mb-4">Get Started in 3 Steps</h2>
-      <p class="text-gray-400 text-center mb-16 text-lg">5분이면 충분합니다</p>
+      <h2 class="text-4xl md:text-5xl font-extrabold text-center mb-4">5분이면 시작할 수 있습니다</h2>
+      <p class="text-gray-400 text-center mb-16 text-lg">복잡한 설정 없이, 3단계로 완료</p>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
 
-        <!-- Step 1: Clone -->
         <div class="relative">
           <div class="absolute -top-4 left-6 bg-accent text-white text-xs font-bold px-3 py-1 rounded-full z-10">Step 1</div>
           <div class="bg-surface-light border border-white/10 rounded-xl overflow-hidden">
@@ -1016,7 +833,7 @@
               <span class="w-3 h-3 rounded-full bg-red-500/70"></span>
               <span class="w-3 h-3 rounded-full bg-yellow-500/70"></span>
               <span class="w-3 h-3 rounded-full bg-green-500/70"></span>
-              <span class="ml-2 text-xs text-gray-500">Terminal — Clone</span>
+              <span class="ml-2 text-xs text-gray-500">Clone</span>
             </div>
             <div class="p-4 font-mono text-sm relative group">
               <button onclick="copyCode(this)" class="absolute top-2 right-2 text-gray-500 hover:text-white opacity-0 group-hover:opacity-100 transition text-xs bg-surface-lighter px-2 py-1 rounded">Copy</button>
@@ -1026,7 +843,6 @@
           </div>
         </div>
 
-        <!-- Step 2: Configure -->
         <div class="relative">
           <div class="absolute -top-4 left-6 bg-accent text-white text-xs font-bold px-3 py-1 rounded-full z-10">Step 2</div>
           <div class="bg-surface-light border border-white/10 rounded-xl overflow-hidden">
@@ -1034,19 +850,17 @@
               <span class="w-3 h-3 rounded-full bg-red-500/70"></span>
               <span class="w-3 h-3 rounded-full bg-yellow-500/70"></span>
               <span class="w-3 h-3 rounded-full bg-green-500/70"></span>
-              <span class="ml-2 text-xs text-gray-500">Terminal — Configure</span>
+              <span class="ml-2 text-xs text-gray-500">Configure</span>
             </div>
             <div class="p-4 font-mono text-sm relative group">
               <button onclick="copyCode(this)" class="absolute top-2 right-2 text-gray-500 hover:text-white opacity-0 group-hover:opacity-100 transition text-xs bg-surface-lighter px-2 py-1 rounded">Copy</button>
               <pre class="text-gray-300"><span class="text-green-400">$</span> cp .env.sample .env
-<span class="text-gray-500"># Edit .env with your tokens:</span>
 <span class="text-gray-500"># TELEGRAM_BOT_TOKEN=your_token</span>
 <span class="text-gray-500"># ANTHROPIC_API_KEY=your_key</span></pre>
             </div>
           </div>
         </div>
 
-        <!-- Step 3: Run -->
         <div class="relative">
           <div class="absolute -top-4 left-6 bg-accent text-white text-xs font-bold px-3 py-1 rounded-full z-10">Step 3</div>
           <div class="bg-surface-light border border-white/10 rounded-xl overflow-hidden">
@@ -1054,12 +868,12 @@
               <span class="w-3 h-3 rounded-full bg-red-500/70"></span>
               <span class="w-3 h-3 rounded-full bg-yellow-500/70"></span>
               <span class="w-3 h-3 rounded-full bg-green-500/70"></span>
-              <span class="ml-2 text-xs text-gray-500">Terminal — Run</span>
+              <span class="ml-2 text-xs text-gray-500">Run</span>
             </div>
             <div class="p-4 font-mono text-sm relative group">
               <button onclick="copyCode(this)" class="absolute top-2 right-2 text-gray-500 hover:text-white opacity-0 group-hover:opacity-100 transition text-xs bg-surface-lighter px-2 py-1 rounded">Copy</button>
               <pre class="text-gray-300"><span class="text-green-400">$</span> uv run start
-🤖 Bot is running!
+Bot is running!
 Send /start in Telegram</pre>
             </div>
           </div>
@@ -1067,64 +881,122 @@ Send /start in Telegram</pre>
 
       </div>
 
-      <!-- Requirements badges -->
       <div class="flex flex-wrap justify-center gap-3 mt-12">
         <span class="bg-surface-lighter border border-white/10 text-gray-400 text-xs px-4 py-2 rounded-full">Python 3.11+</span>
-        <span class="bg-surface-lighter border border-white/10 text-gray-400 text-xs px-4 py-2 rounded-full">Claude Max Plan</span>
+        <span class="bg-surface-lighter border border-white/10 text-gray-400 text-xs px-4 py-2 rounded-full">Anthropic API Key</span>
         <span class="bg-surface-lighter border border-white/10 text-gray-400 text-xs px-4 py-2 rounded-full">Telegram Bot Token</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== OPEN SOURCE ==================== -->
+  <section id="open-source" class="py-20 px-6">
+    <div class="max-w-3xl mx-auto text-center">
+      <div class="inline-flex items-center gap-2 bg-accent/10 border border-accent/20 text-accent-light text-sm font-medium px-4 py-2 rounded-full mb-8">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        MIT License
+      </div>
+      <h2 class="text-4xl md:text-5xl font-extrabold mb-6">완전한 오픈소스</h2>
+      <p class="text-gray-400 text-lg mb-4 max-w-xl mx-auto">
+        소스코드 전체가 공개되어 있습니다.<br/>
+        포크하고, 커스텀하고, 상용으로 쓰세요.
+      </p>
+      <p class="text-gray-500 text-sm">
+        소프트웨어는 무료입니다. Claude API 비용만 본인 계정으로 부담합니다.
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== FAQ ==================== -->
+  <section id="faq" class="py-24 px-6">
+    <div class="max-w-2xl mx-auto">
+      <h2 class="text-4xl md:text-5xl font-extrabold text-center mb-16">자주 묻는 질문</h2>
+
+      <div class="space-y-3">
+        <details class="faq-item rounded-xl">
+          <summary>Claude API 키가 필요한가요?</summary>
+          <div class="faq-answer">네, 본인의 Anthropic API 키를 사용합니다. Claude Max Plan이 있으면 API 키 없이도 Claude Code CLI를 직접 사용할 수 있습니다.</div>
+        </details>
+
+        <details class="faq-item rounded-xl">
+          <summary>무료인가요?</summary>
+          <div class="faq-answer">소프트웨어 자체는 MIT 라이선스로 완전 무료입니다. Claude API 호출 비용만 본인 Anthropic 계정으로 부담합니다.</div>
+        </details>
+
+        <details class="faq-item rounded-xl">
+          <summary>어떤 프로그래밍 언어를 지원하나요?</summary>
+          <div class="faq-answer">Claude가 지원하는 모든 프로그래밍 언어를 지원합니다. Python, JavaScript, TypeScript, Go, Rust, Java, C++ 등 주요 언어 모두 사용 가능합니다.</div>
+        </details>
+
+        <details class="faq-item rounded-xl">
+          <summary>내 코드가 외부로 전송되나요?</summary>
+          <div class="faq-answer">Mr. Stack은 로컬 서버에서 실행됩니다. 코드는 Anthropic Claude API로만 전송되며, 다른 외부 서비스로는 전송되지 않습니다. Anthropic의 데이터 정책에 따라 API를 통해 전송된 데이터는 모델 학습에 사용되지 않습니다.</div>
+        </details>
+
+        <details class="faq-item rounded-xl">
+          <summary>설치가 어렵나요?</summary>
+          <div class="faq-answer">Python 3.11 이상과 API 키만 있으면 5분이면 설치가 완료됩니다. git clone → .env 설정 → uv run start, 3단계면 끝입니다.</div>
+        </details>
+
+        <details class="faq-item rounded-xl">
+          <summary>Jarvis Mode가 뭔가요?</summary>
+          <div class="faq-answer">당신의 작업 패턴을 학습하는 AI 엔진입니다. 5분 주기로 시스템 상태(활성 앱, Git 상태, 작업 시간 등)를 분석하고, 적절한 타이밍에 선제적으로 제안합니다. 예: "3시간째 같은 파일 작업 중 → 테스트 작성 제안"</div>
+        </details>
       </div>
     </div>
   </section>
 
   </main>
 
-  <!-- Smoke transition: Installation → Footer -->
+  <!-- ==================== FOOTER ==================== -->
   <div class="smoke-divider" data-scroll-smoke>
     <img src="transition-smoke.png" class="smoke-top" alt="" />
     <img src="transition-smoke.png" class="smoke-bottom" alt="" />
   </div>
 
-  <!-- Footer -->
   <footer id="footer" class="relative overflow-hidden">
-    <!-- CTA Section -->
     <div class="footer-gradient py-24 px-6">
       <div class="section-bg" data-parallax="0.1">
         <img src="footer-bg.png" alt="" data-scroll-opacity />
         <div class="bg-overlay" style="background: linear-gradient(180deg, var(--bg-dark) 0%, rgba(3,3,5,0.2) 40%, rgba(3,3,5,0.5) 100%);"></div>
       </div>
       <div class="relative z-10 max-w-3xl mx-auto text-center">
-        <h2 class="text-4xl md:text-5xl font-extrabold mb-6">Ready to Code<br/>from Anywhere?</h2>
-        <p class="text-gray-400 text-lg mb-10">텔레그램에서 Claude와 함께하세요</p>
+        <h2 class="text-4xl md:text-5xl font-extrabold mb-6">지금 시작하세요.</h2>
+        <p class="text-gray-400 text-lg mb-10">5분이면 당신만의 AI 파트너가 생깁니다.</p>
         <div class="flex gap-4 justify-center flex-wrap">
           <a href="https://github.com/whynowlab/claude-code-telegram" target="_blank" rel="noopener noreferrer"
              class="bg-accent hover:bg-accent-dark text-white px-8 py-3 rounded-lg font-semibold transition inline-flex items-center gap-2">
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-            Star on GitHub
+            GitHub에서 시작하기
           </a>
-          <a href="https://t.me/clawdoos_bot" target="_blank" rel="noopener noreferrer"
-             class="border border-white/20 hover:border-white/40 text-white px-8 py-3 rounded-lg font-semibold transition inline-flex items-center gap-2">
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
-            Join Telegram
+          <a href="#installation"
+             class="border border-white/20 hover:border-white/40 text-white px-8 py-3 rounded-lg font-semibold transition">
+            설치 가이드 보기
           </a>
         </div>
       </div>
     </div>
 
-    <!-- Footer bar -->
     <div class="border-t border-white/5 bg-surface py-6 px-6">
       <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-gray-500">
-        <div>MIT License · Built by DD · Powered by Claude</div>
+        <div class="inline-flex items-center gap-2">
+          <svg width="16" height="16" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="4" y="20" width="24" height="5" rx="1.5" fill="#2563eb"/>
+            <rect x="7" y="13" width="18" height="5" rx="1.5" fill="#3b82f6"/>
+            <rect x="10" y="6" width="12" height="5" rx="1.5" fill="#60a5fa"/>
+          </svg>
+          Mr. Stack &middot; MIT License &middot; Powered by Claude
+        </div>
         <div class="flex items-center gap-4">
           <a href="https://github.com/whynowlab/claude-code-telegram" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">GitHub</a>
-          <a href="https://t.me/clawdoos_bot" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Telegram</a>
         </div>
       </div>
     </div>
   </footer>
 
-  <!-- JavaScript -->
+  <!-- ==================== JAVASCRIPT ==================== -->
   <script>
-    // Copy code from terminal cards
+    // Copy code
     function copyCode(btn) {
       const pre = btn.parentElement.querySelector('pre');
       const text = pre.innerText.replace(/^\$ /gm, '');
@@ -1132,14 +1004,11 @@ Send /start in Telegram</pre>
         const original = btn.textContent;
         btn.textContent = 'Copied!';
         btn.classList.add('text-green-400');
-        setTimeout(() => {
-          btn.textContent = original;
-          btn.classList.remove('text-green-400');
-        }, 2000);
+        setTimeout(() => { btn.textContent = original; btn.classList.remove('text-green-400'); }, 2000);
       });
     }
 
-    // Mobile menu toggle
+    // Mobile menu
     const mobileMenuBtn = document.getElementById('mobile-menu-btn');
     const mobileMenu = document.getElementById('mobile-menu');
     if (mobileMenuBtn && mobileMenu) {
@@ -1147,35 +1016,25 @@ Send /start in Telegram</pre>
         const isHidden = mobileMenu.classList.toggle('hidden');
         mobileMenuBtn.setAttribute('aria-expanded', !isHidden);
       });
-      // Close menu when clicking a nav link
       mobileMenu.querySelectorAll('.mobile-nav-link').forEach(link => {
-        link.addEventListener('click', () => {
-          mobileMenu.classList.add('hidden');
-          mobileMenuBtn.setAttribute('aria-expanded', 'false');
-        });
+        link.addEventListener('click', () => { mobileMenu.classList.add('hidden'); mobileMenuBtn.setAttribute('aria-expanded', 'false'); });
       });
     }
 
     // Nav border on scroll
     const nav = document.getElementById('nav');
     window.addEventListener('scroll', () => {
-      if (window.scrollY > 20) {
-        nav.classList.replace('border-transparent', 'border-white/10');
-      } else {
-        nav.classList.replace('border-white/10', 'border-transparent');
-      }
+      if (window.scrollY > 20) nav.classList.replace('border-transparent', 'border-white/10');
+      else nav.classList.replace('border-white/10', 'border-transparent');
     });
 
-    // Chat mockup — sequential message reveal
+    // Chat mockup animation
     (() => {
       const chatMockup = document.getElementById('chat-mockup');
       if (!chatMockup) return;
-
       const messages = chatMockup.querySelectorAll('.chat-message');
       const typingIndicators = chatMockup.querySelectorAll('.typing-indicator');
       let animated = false;
-
-      // Timeline: msg1(0s) → typing(1.5s) → msg2(2.3s) → msg3(4s) → typing(5.5s) → msg4(6.3s)
       const timeline = [
         { type: 'message', el: messages[0], time: 0 },
         { type: 'typing', el: typingIndicators[0], showAt: 1500, hideAt: 2300 },
@@ -1184,47 +1043,25 @@ Send /start in Telegram</pre>
         { type: 'typing', el: typingIndicators[1], showAt: 5500, hideAt: 6300 },
         { type: 'message', el: messages[3], time: 6300 },
       ];
-
-      // Hide typing indicators initially
       typingIndicators.forEach(t => { t.style.display = 'none'; });
-
       function runAnimation() {
-        if (animated) return;
-        animated = true;
-
+        if (animated) return; animated = true;
         timeline.forEach(item => {
           if (item.type === 'message') {
-            setTimeout(() => {
-              item.el.classList.add('visible');
-            }, item.time);
-          } else if (item.type === 'typing') {
-            setTimeout(() => {
-              item.el.style.display = 'flex';
-              // Force reflow then show
-              void item.el.offsetWidth;
-              item.el.classList.add('visible');
-            }, item.showAt);
-            setTimeout(() => {
-              item.el.classList.remove('visible');
-              setTimeout(() => { item.el.style.display = 'none'; }, 300);
-            }, item.hideAt);
+            setTimeout(() => { item.el.classList.add('visible'); }, item.time);
+          } else {
+            setTimeout(() => { item.el.style.display = 'flex'; void item.el.offsetWidth; item.el.classList.add('visible'); }, item.showAt);
+            setTimeout(() => { item.el.classList.remove('visible'); setTimeout(() => { item.el.style.display = 'none'; }, 300); }, item.hideAt);
           }
         });
       }
-
       const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            runAnimation();
-            observer.unobserve(chatMockup);
-          }
-        });
+        entries.forEach(entry => { if (entry.isIntersecting) { runAnimation(); observer.unobserve(chatMockup); } });
       }, { threshold: 0.3 });
-
       observer.observe(chatMockup);
     })();
 
-    // Demo tab switching
+    // Demo tabs
     (() => {
       const tabBtns = document.querySelectorAll('[data-tab]');
       const tabContents = document.querySelectorAll('[data-tab-content]');
@@ -1237,185 +1074,345 @@ Send /start in Telegram</pre>
             b.classList.toggle('bg-surface-lighter', b.dataset.tab !== target);
             b.classList.toggle('text-gray-400', b.dataset.tab !== target);
           });
-          tabContents.forEach(c => {
-            c.classList.toggle('hidden', c.dataset.tabContent !== target);
-          });
+          tabContents.forEach(c => { c.classList.toggle('hidden', c.dataset.tabContent !== target); });
         });
       });
     })();
 
-    // Terminal typing animation
+    // Terminal typing
     (() => {
       const el = document.getElementById('terminal-text');
       if (!el) return;
       const text = 'pip install claude-code-telegram';
       let i = 0;
-
       function typeLoop() {
-        if (i < text.length) {
-          el.textContent += text.charAt(i);
-          i++;
-          setTimeout(typeLoop, 50);
-        } else {
-          setTimeout(() => {
-            el.textContent = '';
-            i = 0;
-            typeLoop();
-          }, 3000);
-        }
+        if (i < text.length) { el.textContent += text.charAt(i); i++; setTimeout(typeLoop, 50); }
+        else { setTimeout(() => { el.textContent = ''; i = 0; typeLoop(); }, 3000); }
       }
-
       typeLoop();
     })();
 
-    // Scroll-triggered stagger fade-in for feature cards
+    // Feature cards fade-in
     const featureCards = document.querySelectorAll('.feature-card');
     const featureObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry, index) => {
-        if (entry.isIntersecting) {
-          setTimeout(() => {
-            entry.target.classList.add('visible');
-          }, index * 100);
-          featureObserver.unobserve(entry.target);
-        }
+        if (entry.isIntersecting) { setTimeout(() => { entry.target.classList.add('visible'); }, index * 100); featureObserver.unobserve(entry.target); }
       });
     }, { threshold: 0.1 });
     featureCards.forEach(card => featureObserver.observe(card));
 
-    // Architecture diagram scroll animation with stagger
-    (() => {
-      const archSection = document.querySelector('.arch-section');
-      if (!archSection) return;
-      const archNodes = archSection.querySelectorAll('.arch-node');
-      let archAnimated = false;
+    // ===== Hover Effects =====
+    const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    const prefersReducedMotionGlobal = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      const archObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting && !archAnimated) {
-            archAnimated = true;
-            archNodes.forEach((node, i) => {
-              setTimeout(() => {
-                node.classList.add('visible');
-              }, i * 80);
-            });
-            archObserver.unobserve(archSection);
-          }
+    // Title shimmer
+    document.querySelectorAll('section h2, footer h2').forEach(h2 => { h2.classList.add('title-shimmer'); });
+
+    // Card spotlight
+    if (!isTouchDevice && !prefersReducedMotionGlobal) {
+      document.querySelectorAll('.feature-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mouse-x', ((e.clientX - rect.left) / rect.width).toFixed(3));
+          card.style.setProperty('--mouse-y', ((e.clientY - rect.top) / rect.height).toFixed(3));
         });
-      }, { threshold: 0.15 });
+      });
+    }
 
-      archObserver.observe(archSection);
+    // Magnetic cursor
+    if (!isTouchDevice && !prefersReducedMotionGlobal) {
+      const magneticBtns = document.querySelectorAll('a.bg-accent, a[class*="border-white"]');
+      magneticBtns.forEach(btn => {
+        btn.addEventListener('mousemove', (e) => {
+          const rect = btn.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+          const dx = e.clientX - cx, dy = e.clientY - cy;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 80) { const pull = (1 - dist / 80) * 0.3; btn.style.transform = `translate(${dx * pull}px, ${dy * pull}px)`; }
+        });
+        btn.addEventListener('mouseleave', () => {
+          btn.style.transition = 'transform 0.4s var(--ease-out-expo)'; btn.style.transform = '';
+          setTimeout(() => { btn.style.transition = ''; }, 400);
+        });
+      });
+    }
+
+    // Hero title parallax
+    if (!isTouchDevice && !prefersReducedMotionGlobal) {
+      const heroContent = document.querySelector('#hero .relative.z-10');
+      if (heroContent) {
+        const heroSection = document.getElementById('hero');
+        heroSection.addEventListener('mousemove', (e) => {
+          const rect = heroSection.getBoundingClientRect();
+          const nx = (e.clientX - rect.left) / rect.width - 0.5;
+          const ny = (e.clientY - rect.top) / rect.height - 0.5;
+          heroContent.style.transform = `translate(${nx * 6}px, ${ny * 6}px)`;
+        });
+        heroSection.addEventListener('mouseleave', () => {
+          heroContent.style.transition = 'transform 0.6s var(--ease-out-expo)';
+          heroContent.style.transform = 'translate(0, 0)';
+          setTimeout(() => { heroContent.style.transition = ''; }, 600);
+        });
+      }
+    }
+
+    // ===== Constellation (Hero Background) =====
+    (() => {
+      if (prefersReducedMotionGlobal || isTouchDevice) return;
+      const canvas = document.getElementById('constellation');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const hero = document.getElementById('hero');
+
+      let W, H, particles = [], mouse = { x: -1000, y: -1000 };
+      const PARTICLE_COUNT = 60;
+      const CONNECTION_DIST = 140;
+      const MOUSE_RADIUS = 200;
+
+      function resize() {
+        W = hero.offsetWidth; H = hero.offsetHeight;
+        canvas.width = W; canvas.height = H;
+      }
+
+      function createParticles() {
+        particles = [];
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          particles.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vx: (Math.random() - 0.5) * 0.4,
+            vy: (Math.random() - 0.5) * 0.4,
+            r: Math.random() * 1.5 + 0.5,
+          });
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+
+        // Only draw if hero is visible
+        const heroRect = hero.getBoundingClientRect();
+        if (heroRect.bottom < 0) { requestAnimationFrame(draw); return; }
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+
+          // Move
+          p.x += p.vx; p.y += p.vy;
+
+          // Bounce
+          if (p.x < 0 || p.x > W) p.vx *= -1;
+          if (p.y < 0 || p.y > H) p.vy *= -1;
+
+          // Mouse repulsion (gentle push)
+          const dmx = p.x - mouse.x, dmy = p.y - mouse.y;
+          const dm = Math.sqrt(dmx * dmx + dmy * dmy);
+          if (dm < MOUSE_RADIUS && dm > 0) {
+            const force = (1 - dm / MOUSE_RADIUS) * 0.8;
+            p.vx += (dmx / dm) * force * 0.3;
+            p.vy += (dmy / dm) * force * 0.3;
+          }
+
+          // Dampen velocity
+          p.vx *= 0.99; p.vy *= 0.99;
+
+          // Draw particle
+          const alpha = dm < MOUSE_RADIUS ? 0.6 : 0.25;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(59, 130, 246, ${alpha})`;
+          ctx.fill();
+
+          // Connections
+          for (let j = i + 1; j < particles.length; j++) {
+            const q = particles[j];
+            const dx = p.x - q.x, dy = p.y - q.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < CONNECTION_DIST) {
+              const lineAlpha = (1 - dist / CONNECTION_DIST) * 0.15;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(59, 130, 246, ${lineAlpha})`;
+              ctx.lineWidth = 0.5;
+              ctx.stroke();
+            }
+          }
+
+          // Mouse connections (brighter)
+          if (dm < MOUSE_RADIUS) {
+            const lineAlpha = (1 - dm / MOUSE_RADIUS) * 0.3;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.strokeStyle = `rgba(59, 130, 246, ${lineAlpha})`;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        }
+
+        requestAnimationFrame(draw);
+      }
+
+      hero.style.pointerEvents = 'auto';
+      hero.addEventListener('mousemove', (e) => {
+        const rect = hero.getBoundingClientRect();
+        mouse.x = e.clientX - rect.left;
+        mouse.y = e.clientY - rect.top;
+      });
+      hero.addEventListener('mouseleave', () => { mouse.x = -1000; mouse.y = -1000; });
+
+      window.addEventListener('resize', () => { resize(); createParticles(); });
+      resize();
+      createParticles();
+      draw();
     })();
 
-    // ===== Scroll-Reactive Multi-Image Engine =====
+    // ===== Scroll Engine + Cinematic Effects =====
     (() => {
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (prefersReducedMotion) return;
 
-      // Scroll progress bar
       const progressBar = document.getElementById('scroll-progress');
-
-      // Parallax background images
-      const parallaxSections = document.querySelectorAll('[data-parallax]');
-
-      // Smoke dividers
+      const parallaxSections = [...document.querySelectorAll('[data-parallax]')];
       const smokeDividers = document.querySelectorAll('[data-scroll-smoke]');
 
-      // All scroll-opacity images
-      const scrollOpacityImages = document.querySelectorAll('[data-scroll-opacity]');
+      const heroEl = document.getElementById('hero');
+      const heroGradient = document.querySelector('.hero-gradient');
+      const demoSection = document.getElementById('demo');
+      const demoBgImg = demoSection ? demoSection.querySelector('.section-bg img') : null;
+      const featuresSection = document.getElementById('features');
+      const featuresBgImg = featuresSection ? featuresSection.querySelector('.section-bg img') : null;
+      const archSection = document.getElementById('architecture');
+      const archBgImg = archSection ? archSection.querySelector('.section-bg img') : null;
+      const footerEl = document.getElementById('footer');
+      const footerBgImg = footerEl ? footerEl.querySelector('.section-bg img') : null;
 
-      // Cached rects (updated on resize)
       let windowHeight = window.innerHeight;
       let docHeight = document.documentElement.scrollHeight;
 
-      function clamp(val, min, max) {
-        return Math.min(Math.max(val, min), max);
-      }
-
-      // Easing function for smoother interpolation
-      function easeOutCubic(t) {
-        return 1 - Math.pow(1 - t, 3);
+      function clamp(val, min, max) { return Math.min(Math.max(val, min), max); }
+      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+      function getSectionProgress(el) {
+        if (!el) return -1;
+        const rect = el.getBoundingClientRect();
+        return clamp((windowHeight - rect.top) / (windowHeight + rect.height), 0, 1);
       }
 
       let ticking = false;
-
       function onScroll() {
-        if (ticking) return;
-        ticking = true;
+        if (ticking) return; ticking = true;
         requestAnimationFrame(() => {
           const scrollY = window.scrollY;
           const scrollFraction = scrollY / (docHeight - windowHeight);
 
-          // 1. Scroll progress bar
-          if (progressBar) {
-            progressBar.style.transform = `scaleX(${scrollFraction})`;
-          }
+          if (progressBar) progressBar.style.transform = `scaleX(${scrollFraction})`;
 
-          // 2. Parallax backgrounds
+          // Parallax (skip architecture)
           parallaxSections.forEach(section => {
             const parent = section.parentElement;
+            if (parent && parent.id === 'architecture') return;
             const rect = parent.getBoundingClientRect();
             const speed = parseFloat(section.dataset.parallax) || 0.15;
-
-            // Only process if section is near viewport
             if (rect.bottom < -200 || rect.top > windowHeight + 200) return;
-
             const img = section.querySelector('img');
             if (!img) return;
-
-            // Calculate parallax offset
             const centerOffset = rect.top + rect.height / 2 - windowHeight / 2;
             const parallaxY = centerOffset * speed * -1;
-            img.style.transform = `translate3d(0, ${parallaxY}px, 0) scale(1.05)`;
-
-            // Calculate section visibility for opacity
-            const visibleFraction = clamp(
-              1 - Math.abs(centerOffset) / (windowHeight * 0.8),
-              0, 1
-            );
-            const opacity = easeOutCubic(visibleFraction) * 0.6;
-            img.style.opacity = opacity;
+            if (img !== demoBgImg && img !== featuresBgImg && img !== footerBgImg) {
+              img.style.transform = `translate3d(0, ${parallaxY}px, 0) scale(1.05)`;
+            }
+            const visibleFraction = clamp(1 - Math.abs(centerOffset) / (windowHeight * 0.8), 0, 1);
+            if (img !== footerBgImg) img.style.opacity = easeOutCubic(visibleFraction) * 0.6;
           });
 
-          // 3. Smoke dividers — fade in as you scroll through them
+          // Smoke with horizontal drift
           smokeDividers.forEach(divider => {
             const rect = divider.getBoundingClientRect();
             const imgs = divider.querySelectorAll('img');
-
-            if (rect.bottom < -50 || rect.top > windowHeight + 50) {
-              imgs.forEach(img => { img.style.opacity = 0; });
-              return;
-            }
-
-            // Center point in viewport
+            if (rect.bottom < -50 || rect.top > windowHeight + 50) { imgs.forEach(img => { img.style.opacity = 0; }); return; }
             const center = rect.top + rect.height / 2;
-            const viewportCenter = windowHeight / 2;
-            const distFromCenter = Math.abs(center - viewportCenter);
-            const maxDist = windowHeight * 0.6;
-            const visibility = clamp(1 - distFromCenter / maxDist, 0, 1);
+            const distFromCenter = Math.abs(center - windowHeight / 2);
+            const visibility = clamp(1 - distFromCenter / (windowHeight * 0.6), 0, 1);
             const smokeOpacity = easeOutCubic(visibility) * 0.35;
-
             imgs.forEach((img, i) => {
               img.style.opacity = smokeOpacity;
-              // Slight spread effect on scroll
               const spread = (1 - visibility) * 20;
+              const hDrift = (1 - visibility) * 30;
               img.style.transform = i === 0
-                ? `scaleY(-1) translateY(${spread}px)`
-                : `translateY(${-spread}px)`;
+                ? `scaleY(-1) translateY(${spread}px) translateX(${-hDrift}px)`
+                : `translateY(${-spread}px) translateX(${hDrift}px)`;
             });
           });
+
+          // Hero Ken Burns
+          if (heroEl && heroGradient) {
+            const heroRect = heroEl.getBoundingClientRect();
+            if (heroRect.bottom > 0) {
+              const p = clamp(-heroRect.top / (heroRect.height * 0.8), 0, 1);
+              heroGradient.style.backgroundSize = `${100 + p * 15}%`;
+              heroGradient.style.backgroundPosition = `${50 - p * 5}% ${50 - p * 8}%`;
+            }
+          }
+
+          // Demo blur-to-focus
+          if (demoBgImg && demoSection) {
+            const r = demoSection.getBoundingClientRect();
+            if (r.bottom > -200 && r.top < windowHeight + 200) {
+              const co = r.top + r.height / 2 - windowHeight / 2;
+              const blur = clamp(Math.abs(co) / (windowHeight * 0.6), 0, 1) * 8;
+              const py = co * -0.15;
+              demoBgImg.style.filter = `blur(${blur.toFixed(1)}px) hue-rotate(-40deg) saturate(0.85)`;
+              demoBgImg.style.transform = `translate3d(0, ${py}px, 0) scale(1.05)`;
+            }
+          }
+
+          // Features hue-rotate
+          if (featuresBgImg && featuresSection) {
+            const r = featuresSection.getBoundingClientRect();
+            if (r.bottom > -200 && r.top < windowHeight + 200) {
+              const p = getSectionProgress(featuresSection);
+              const hue = -50 + p * 25;
+              const sat = 70 + p * 30;
+              const co = r.top + r.height / 2 - windowHeight / 2;
+              const py = co * -0.2;
+              featuresBgImg.style.filter = `hue-rotate(${hue.toFixed(1)}deg) saturate(${sat.toFixed(0)}%)`;
+              featuresBgImg.style.transform = `translate3d(0, ${py}px, 0) scale(1.05)`;
+            }
+          }
+
+          // Arch scale breathing
+          if (archBgImg && archSection) {
+            const r = archSection.getBoundingClientRect();
+            if (r.bottom > -200 && r.top < windowHeight + 200) {
+              const p = getSectionProgress(archSection);
+              const scale = 1.05 + Math.sin(p * Math.PI) * 0.15;
+              const co = r.top + r.height / 2 - windowHeight / 2;
+              const py = co * -0.25;
+              archBgImg.style.transform = `translate3d(0, ${py}px, 0) scale(${scale.toFixed(3)})`;
+              archBgImg.style.opacity = easeOutCubic(clamp(1 - Math.abs(co) / (windowHeight * 0.8), 0, 1)) * 0.6;
+            }
+          }
+
+          // Footer clip-path reveal
+          if (footerBgImg && footerEl) {
+            const r = footerEl.getBoundingClientRect();
+            if (r.bottom > 0 && r.top < windowHeight + 200) {
+              const p = getSectionProgress(footerEl);
+              const radius = clamp(p * 1.5, 0, 1) * 75;
+              footerBgImg.style.clipPath = `circle(${radius.toFixed(1)}% at 50% 50%)`;
+              const co = r.top + r.height / 2 - windowHeight / 2;
+              footerBgImg.style.transform = `translate3d(0, ${co * -0.1}px, 0) scale(1.05)`;
+              footerBgImg.style.opacity = easeOutCubic(clamp(1 - Math.abs(co) / (windowHeight * 0.8), 0, 1)) * 0.7;
+            }
+          }
 
           ticking = false;
         });
       }
 
-      // Listen for scroll and resize
       window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', () => {
-        windowHeight = window.innerHeight;
-        docHeight = document.documentElement.scrollHeight;
-      });
-
-      // Initial trigger
+      window.addEventListener('resize', () => { windowHeight = window.innerHeight; docHeight = document.documentElement.scrollHeight; });
       onScroll();
     })();
   </script>
