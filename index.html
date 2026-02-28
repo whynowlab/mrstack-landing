@@ -308,7 +308,7 @@
   }
   #installation .bg-surface-lighter { background: rgba(0,0,0,0.4) !important; }
 
-  .footer-gradient { background-color: var(--bg-dark); position: relative; }
+  .footer-gradient { background-color: var(--bg-dark); position: relative; overflow: hidden; }
   .footer-gradient::before {
     content: ''; position: absolute; inset: 0;
     background:
@@ -318,6 +318,94 @@
     pointer-events: none; z-index: 0;
   }
   .footer-gradient > div { position: relative; z-index: 10; }
+
+  /* ===== Scroll-Reactive Multi-Image System ===== */
+
+  /* Section background layers */
+  .section-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .section-bg img {
+    position: absolute;
+    width: 100%;
+    height: 120%;
+    top: -10%;
+    left: 0;
+    object-fit: cover;
+    will-change: transform, opacity;
+    transition: none;
+  }
+  .section-bg .bg-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  /* Smoke transition dividers between sections */
+  .smoke-divider {
+    position: relative;
+    height: 200px;
+    margin: -100px 0;
+    z-index: 5;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .smoke-divider img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    will-change: opacity, transform;
+    transition: none;
+  }
+  .smoke-divider .smoke-top {
+    transform: scaleY(-1);
+    top: 0;
+  }
+  .smoke-divider .smoke-bottom {
+    bottom: 0;
+  }
+
+  /* Parallax depth layers */
+  .parallax-layer {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+    pointer-events: none;
+  }
+
+  /* Section-specific bg treatments */
+  #demo { position: relative; overflow: hidden; }
+  #features { position: relative; overflow: hidden; }
+  #architecture { position: relative; overflow: hidden; }
+  #tech-stack { position: relative; overflow: hidden; }
+  #installation { position: relative; overflow: hidden; }
+
+  /* Scroll progress indicator */
+  .scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #7c3aed, #a78bfa, #7c3aed);
+    z-index: 100;
+    transform-origin: left;
+    will-change: transform;
+  }
+
+  /* Reveal mask for sections */
+  .section-reveal {
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 0.8s var(--ease-out-expo);
+  }
+  .section-reveal.revealed {
+    clip-path: inset(0 0 0% 0);
+  }
 
   nav {
     background: rgba(3,3,5,0.6) !important;
@@ -331,6 +419,9 @@
   </style>
 </head>
 <body class="bg-surface text-white font-sans antialiased">
+
+  <!-- Scroll Progress Bar -->
+  <div class="scroll-progress" id="scroll-progress"></div>
 
   <!-- Navigation -->
   <nav id="nav" class="fixed top-0 left-0 w-full z-50 backdrop-blur-md bg-[#0a0a0b]/80 border-b border-transparent transition-colors duration-300" aria-label="Main navigation">
@@ -475,8 +566,18 @@
   </section>
 
   <!-- Demo -->
+  <!-- Smoke transition: Hero → Demo -->
+  <div class="smoke-divider" data-scroll-smoke>
+    <img src="transition-smoke.png" class="smoke-top" alt="" />
+    <img src="transition-smoke.png" class="smoke-bottom" alt="" />
+  </div>
+
   <section id="demo" class="py-24 px-6">
-    <div class="max-w-5xl mx-auto">
+    <div class="section-bg" data-parallax="0.15">
+      <img src="demo-bg.png" alt="" data-scroll-opacity />
+      <div class="bg-overlay" style="background: linear-gradient(180deg, var(--bg-dark) 0%, rgba(3,3,5,0.4) 30%, rgba(3,3,5,0.4) 70%, var(--bg-dark) 100%);"></div>
+    </div>
+    <div class="max-w-5xl mx-auto relative z-10">
       <!-- Title -->
       <h2 class="text-4xl md:text-5xl font-extrabold text-center mb-12">See it in Action</h2>
 
@@ -586,8 +687,18 @@
   </section>
 
   <!-- Features -->
+  <!-- Smoke transition: Demo → Features -->
+  <div class="smoke-divider" data-scroll-smoke>
+    <img src="transition-smoke.png" class="smoke-top" alt="" />
+    <img src="transition-smoke.png" class="smoke-bottom" alt="" />
+  </div>
+
   <section id="features" class="py-24 px-6 bg-surface-light/30">
-    <div class="max-w-6xl mx-auto">
+    <div class="section-bg" data-parallax="0.2">
+      <img src="features-bg.png" alt="" data-scroll-opacity />
+      <div class="bg-overlay" style="background: linear-gradient(180deg, var(--bg-dark) 0%, rgba(3,3,5,0.3) 25%, rgba(3,3,5,0.3) 75%, var(--bg-dark) 100%);"></div>
+    </div>
+    <div class="max-w-6xl mx-auto relative z-10">
       <h2 class="text-4xl md:text-5xl font-extrabold text-center mb-4">Built for Developers</h2>
       <p class="text-gray-400 text-center mb-16 text-lg">프로덕션 레벨 기능을 텔레그램에서</p>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -651,8 +762,18 @@
   </section>
 
   <!-- Architecture -->
+  <!-- Smoke transition: Features → Architecture -->
+  <div class="smoke-divider" data-scroll-smoke>
+    <img src="transition-smoke.png" class="smoke-top" alt="" />
+    <img src="transition-smoke.png" class="smoke-bottom" alt="" />
+  </div>
+
   <section id="architecture" class="arch-section py-24 px-6">
-    <div class="max-w-5xl mx-auto">
+    <div class="section-bg" data-parallax="0.25">
+      <img src="arch-bg.png" alt="" data-scroll-opacity />
+      <div class="bg-overlay" style="background: linear-gradient(180deg, var(--bg-dark) 0%, rgba(3,3,5,0.35) 20%, rgba(3,3,5,0.35) 80%, var(--bg-dark) 100%);"></div>
+    </div>
+    <div class="max-w-5xl mx-auto relative z-10">
       <h2 class="text-4xl md:text-5xl font-extrabold text-center mb-4">How It Works</h2>
       <p class="text-gray-400 text-center mb-16 text-lg">엔터프라이즈급 아키텍처를 텔레그램에서</p>
 
@@ -777,6 +898,12 @@
   </section>
 
   <!-- Tech Stack -->
+  <!-- Smoke transition: Architecture → Tech Stack -->
+  <div class="smoke-divider" data-scroll-smoke>
+    <img src="transition-smoke.png" class="smoke-top" alt="" />
+    <img src="transition-smoke.png" class="smoke-bottom" alt="" />
+  </div>
+
   <section id="tech-stack" class="py-24 px-6 bg-surface-light/30">
     <div class="max-w-4xl mx-auto">
       <h2 class="text-4xl md:text-5xl font-extrabold text-center mb-4">Powered By</h2>
@@ -868,6 +995,12 @@
     </div>
   </section>
 
+  <!-- Smoke transition: Tech Stack → Installation -->
+  <div class="smoke-divider" data-scroll-smoke>
+    <img src="transition-smoke.png" class="smoke-top" alt="" />
+    <img src="transition-smoke.png" class="smoke-bottom" alt="" />
+  </div>
+
   <!-- Installation -->
   <section id="installation" class="py-24 px-6">
     <div class="max-w-5xl mx-auto">
@@ -945,10 +1078,20 @@ Send /start in Telegram</pre>
 
   </main>
 
+  <!-- Smoke transition: Installation → Footer -->
+  <div class="smoke-divider" data-scroll-smoke>
+    <img src="transition-smoke.png" class="smoke-top" alt="" />
+    <img src="transition-smoke.png" class="smoke-bottom" alt="" />
+  </div>
+
   <!-- Footer -->
   <footer id="footer" class="relative overflow-hidden">
     <!-- CTA Section -->
     <div class="footer-gradient py-24 px-6">
+      <div class="section-bg" data-parallax="0.1">
+        <img src="footer-bg.png" alt="" data-scroll-opacity />
+        <div class="bg-overlay" style="background: linear-gradient(180deg, var(--bg-dark) 0%, rgba(3,3,5,0.2) 40%, rgba(3,3,5,0.5) 100%);"></div>
+      </div>
       <div class="relative z-10 max-w-3xl mx-auto text-center">
         <h2 class="text-4xl md:text-5xl font-extrabold mb-6">Ready to Code<br/>from Anywhere?</h2>
         <p class="text-gray-400 text-lg mb-10">텔레그램에서 Claude와 함께하세요</p>
@@ -1161,6 +1304,119 @@ Send /start in Telegram</pre>
       }, { threshold: 0.15 });
 
       archObserver.observe(archSection);
+    })();
+
+    // ===== Scroll-Reactive Multi-Image Engine =====
+    (() => {
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReducedMotion) return;
+
+      // Scroll progress bar
+      const progressBar = document.getElementById('scroll-progress');
+
+      // Parallax background images
+      const parallaxSections = document.querySelectorAll('[data-parallax]');
+
+      // Smoke dividers
+      const smokeDividers = document.querySelectorAll('[data-scroll-smoke]');
+
+      // All scroll-opacity images
+      const scrollOpacityImages = document.querySelectorAll('[data-scroll-opacity]');
+
+      // Cached rects (updated on resize)
+      let windowHeight = window.innerHeight;
+      let docHeight = document.documentElement.scrollHeight;
+
+      function clamp(val, min, max) {
+        return Math.min(Math.max(val, min), max);
+      }
+
+      // Easing function for smoother interpolation
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      let ticking = false;
+
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          const scrollY = window.scrollY;
+          const scrollFraction = scrollY / (docHeight - windowHeight);
+
+          // 1. Scroll progress bar
+          if (progressBar) {
+            progressBar.style.transform = `scaleX(${scrollFraction})`;
+          }
+
+          // 2. Parallax backgrounds
+          parallaxSections.forEach(section => {
+            const parent = section.parentElement;
+            const rect = parent.getBoundingClientRect();
+            const speed = parseFloat(section.dataset.parallax) || 0.15;
+
+            // Only process if section is near viewport
+            if (rect.bottom < -200 || rect.top > windowHeight + 200) return;
+
+            const img = section.querySelector('img');
+            if (!img) return;
+
+            // Calculate parallax offset
+            const centerOffset = rect.top + rect.height / 2 - windowHeight / 2;
+            const parallaxY = centerOffset * speed * -1;
+            img.style.transform = `translate3d(0, ${parallaxY}px, 0) scale(1.05)`;
+
+            // Calculate section visibility for opacity
+            const visibleFraction = clamp(
+              1 - Math.abs(centerOffset) / (windowHeight * 0.8),
+              0, 1
+            );
+            const opacity = easeOutCubic(visibleFraction) * 0.6;
+            img.style.opacity = opacity;
+          });
+
+          // 3. Smoke dividers — fade in as you scroll through them
+          smokeDividers.forEach(divider => {
+            const rect = divider.getBoundingClientRect();
+            const imgs = divider.querySelectorAll('img');
+
+            if (rect.bottom < -50 || rect.top > windowHeight + 50) {
+              imgs.forEach(img => { img.style.opacity = 0; });
+              return;
+            }
+
+            // Center point in viewport
+            const center = rect.top + rect.height / 2;
+            const viewportCenter = windowHeight / 2;
+            const distFromCenter = Math.abs(center - viewportCenter);
+            const maxDist = windowHeight * 0.6;
+            const visibility = clamp(1 - distFromCenter / maxDist, 0, 1);
+            const smokeOpacity = easeOutCubic(visibility) * 0.35;
+
+            imgs.forEach((img, i) => {
+              img.style.opacity = smokeOpacity;
+              // Slight spread effect on scroll
+              const spread = (1 - visibility) * 20;
+              img.style.transform = i === 0
+                ? `scaleY(-1) translateY(${spread}px)`
+                : `translateY(${-spread}px)`;
+            });
+          });
+
+          ticking = false;
+        });
+      }
+
+      // Listen for scroll and resize
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', () => {
+        windowHeight = window.innerHeight;
+        docHeight = document.documentElement.scrollHeight;
+      });
+
+      // Initial trigger
+      onScroll();
     })();
   </script>
 </body>
