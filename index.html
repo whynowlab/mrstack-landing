@@ -45,7 +45,20 @@
 <body class="bg-surface text-white font-sans antialiased">
 
   <!-- Navigation -->
-  <nav id="nav"></nav>
+  <nav id="nav" class="fixed top-0 left-0 w-full z-50 backdrop-blur-md bg-[#0a0a0b]/80 border-b border-transparent transition-colors duration-300">
+    <div class="max-w-6xl mx-auto flex items-center justify-between py-4 px-6">
+      <a href="#" class="text-accent font-extrabold text-xl tracking-tight">Clawdoos</a>
+      <div class="flex items-center gap-6">
+        <a href="#features" class="text-sm text-gray-400 hover:text-white transition">Features</a>
+        <a href="#architecture" class="text-sm text-gray-400 hover:text-white transition">Architecture</a>
+        <a href="#installation" class="text-sm text-gray-400 hover:text-white transition">Install</a>
+        <a href="https://github.com/whynowlab/claude-code-telegram" target="_blank" rel="noopener noreferrer" class="text-sm text-gray-400 hover:text-white transition inline-flex items-center gap-1">
+          GitHub
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3" /></svg>
+        </a>
+      </div>
+    </div>
+  </nav>
 
   <!-- Hero -->
   <section id="hero"></section>
@@ -69,6 +82,16 @@
   <footer id="footer"></footer>
 
   <!-- JavaScript -->
-  <script></script>
+  <script>
+    // Nav border on scroll
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 20) {
+        nav.classList.replace('border-transparent', 'border-white/10');
+      } else {
+        nav.classList.replace('border-white/10', 'border-transparent');
+      }
+    });
+  </script>
 </body>
 </html>
